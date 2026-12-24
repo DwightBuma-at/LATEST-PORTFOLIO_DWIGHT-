@@ -11,6 +11,7 @@ These are the permanent engineering, design-accuracy, and UI/UX standards for th
 - Maintain TypeScript strict mode (`tsconfig.app.json`) and use the `@/` import alias.
 - Use `src/lib/utils.ts` (`cn`) for class merging and existing shadcn/ui components before writing custom primitives.
 - Keep portfolio content centralized in `src/data/` and never invent personal credentials, work history, or achievements.
+- Follow `docs/PROJECT_PAGE_BENCHMARK.md` when adding or changing a project. The Complaint Management System is the benchmark for every project.
 
 ## 2. Prompt Interpretation Standards
 

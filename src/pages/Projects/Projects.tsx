@@ -1,3 +1,163 @@
+import { useState } from 'react';
+import { ArrowLeft, Mail } from 'lucide-react';
+import { motion } from 'motion/react';
+import { Link, useOutletContext, useSearchParams } from 'react-router';
+import { ClaudeResponseShell } from '@/components/common/ClaudeResponseShell';
+import { KeepExploring } from '@/components/common/KeepExploring';
+import { portfolio } from '@/data/portfolio';
+import { projects } from '@/data/projects';
+import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
+import { ProjectCard } from '@/pages/Projects/components/ProjectCard';
+import { ProjectFacts } from '@/pages/Projects/components/ProjectFacts';
+import { ProjectGallery } from '@/pages/Projects/components/ProjectGallery';
+import { ProjectOverview } from '@/pages/Projects/components/ProjectOverview';
+import { Reveal } from '@/pages/Projects/components/Reveal';
+import { EASE_OUT } from '@/pages/Projects/components/motion';
+import type { Project } from '@/types';
+
+const FOLLOW_UP_LINKS = [
+  { label: 'What technologies does Dwight use?', to: '/tech-stack' },
+  { label: "What is Dwight's experience?", to: '/experience' },
+  { label: 'How can I hire Dwight?', to: '/contact' },
+] as const;
+
+const FOCUS_RING = 'focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:outline-none';
+
+function ProjectList({ isWarmBeige }: { isWarmBeige: boolean }) {
+  const [openId, setOpenId] = useState<string | null>(projects[0]?.id ?? null);
+
+  return (
+    <div className="space-y-8">
+      <div className="space-y-2">
+        <h1
+          id="projects-heading"
+          className="font-serif text-[28px] leading-[1.18] font-normal tracking-[-0.015em] text-[#141413] sm:text-[34px]"
+        >
+          Projects
+        </h1>
+        <p className="font-[family-name:var(--font-geist)] text-[15.5px] leading-[1.7] text-[#2E2D2A]">
+          A selection of what Dwight has built. Open a project for the details.
+        </p>
+      </div>
+
+      <ul className="space-y-3">
+        {projects.map((project, index) => (
+          <motion.li
+            key={project.id}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.08 + index * 0.07, ease: EASE_OUT }}
+          >
+            <ProjectCard
+              project={project}
+              isWarmBeige={isWarmBeige}
+              isOpen={openId === project.id}
+              onToggle={() => setOpenId((id) => (id === project.id ? null : project.id))}
+            />
+          </motion.li>
+        ))}
+      </ul>
+
+      <KeepExploring links={FOLLOW_UP_LINKS} delay={0.14} />
+    </div>
+  );
+}
+
+function ProjectDetail({ project, isWarmBeige }: { project: Project; isWarmBeige: boolean }) {
+  return (
+    <div className="space-y-8 font-[family-name:var(--font-geist)]">
+      <div className="space-y-4">
+        <Link
+          to="/projects"
+          state={{ skipThinking: true }}
+          className={`inline-flex items-center gap-1.5 rounded-sm py-1 text-[14px] text-[#5C5B57] transition-colors hover:text-[#141413] ${FOCUS_RING}`}
+        >
+          <ArrowLeft className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+          All projects
+        </Link>
+        <h1
+          id="projects-heading"
+          className="font-serif text-[28px] leading-[1.18] font-normal tracking-[-0.015em] break-words text-[#141413] sm:text-[34px]"
+        >
+          {project.title}
+        </h1>
+        {project.sections ? (
+          <p className="text-[14px] text-[#5C5B57] tabular-nums">Built in {project.year}</p>
+        ) : null}
+        <p className="text-[15.5px] leading-[1.7] text-[#2E2D2A]">{project.summary}</p>
+      </div>
+
+      <ProjectFacts project={project} isWarmBeige={isWarmBeige} />
+
+      {project.media ? (
+        <Reveal>
+          <video
+            controls
+            playsInline
+            preload="none"
+            poster={project.media.video.poster}
+            width={1920}
+            height={1080}
+            aria-label={`${project.title} video with voice-over`}
+            className={`aspect-video h-auto w-full rounded-2xl bg-[#04102B] ${FOCUS_RING}`}
+          >
+            <source src={project.media.video.src} type="video/mp4" />
+          </video>
+        </Reveal>
+      ) : null}
+
+      {project.sections ? (
+        <ProjectOverview sections={project.sections} isWarmBeige={isWarmBeige} />
+      ) : null}
+
+      {project.media ? (
+        <Reveal>
+          <ProjectGallery title={project.title} images={project.media.images} />
+        </Reveal>
+      ) : null}
+
+      {project.sections ? (
+        <Reveal>
+          <div
+            className={`flex flex-col items-start justify-between gap-4 rounded-2xl border p-5 sm:flex-row sm:items-center ${
+              isWarmBeige ? 'border-[#DFDBD0] bg-[#FAF8F3]' : 'border-[#E5E5E0] bg-[#F9F9F7]'
+            }`}
+          >
+            <p className="font-serif text-[20px] text-[#141413]">Need something like this built?</p>
+            <a
+              href={`mailto:${portfolio.email}`}
+              className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-full bg-[#D97757] px-4.5 text-[14.5px] font-medium text-[#141413] transition-all hover:bg-[#E28765] hover:shadow-[0_4px_14px_rgba(217,119,87,0.35)] ${FOCUS_RING}`}
+            >
+              <Mail className="h-4 w-4" strokeWidth={1.8} aria-hidden="true" />
+              Email Dwight
+            </a>
+          </div>
+        </Reveal>
+      ) : null}
+
+      <KeepExploring links={FOLLOW_UP_LINKS} delay={0.08} />
+    </div>
+  );
+}
+
 export default function Projects() {
-  return null;
+  const { isWarmBeige } = useOutletContext<MainLayoutOutletContext>();
+  const [searchParams] = useSearchParams();
+  const projectId = searchParams.get('project');
+  // An unknown id falls back to the full list.
+  const project = projects.find((item) => item.id === projectId);
+
+  return (
+    <ClaudeResponseShell
+      prompt={project ? `Tell me about ${project.title}` : 'What has Dwight built?'}
+      isWarmBeige={isWarmBeige}
+      ariaLabelledBy="projects-heading"
+    >
+      {project ? (
+        <ProjectDetail key={project.id} project={project} isWarmBeige={isWarmBeige} />
+      ) : (
+        <ProjectList isWarmBeige={isWarmBeige} />
+      )}
+    </ClaudeResponseShell>
+  );
 }

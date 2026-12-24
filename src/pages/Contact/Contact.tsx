@@ -152,7 +152,9 @@ function ContactHeader() {
       const endX = cRect.right - hRect.left + 12;
       const endY = cRect.top - hRect.top + cRect.height * 0.52;
 
-      if (startX > endX + 40) {
+      const fitsScreen = tRect.right + 48 <= window.innerWidth;
+
+      if (startX > endX + 40 && fitsScreen) {
         setArrowCoords({
           startX,
           startY,
@@ -354,7 +356,7 @@ export default function Contact() {
                       </p>
                       <a
                         href={href}
-                        className="block truncate font-[family-name:var(--font-geist)] text-[14.5px] font-medium text-[#141413] hover:underline"
+                        className="block py-0.5 [overflow-wrap:anywhere] font-[family-name:var(--font-geist)] text-[14px] font-medium max-[359px]:text-[12px] sm:text-[14.5px] text-[#141413] hover:underline"
                       >
                         {value}
                       </a>
@@ -365,7 +367,7 @@ export default function Contact() {
                     type="button"
                     onClick={() => handleCopy(id, value)}
                     aria-label={`Copy ${label}`}
-                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-[family-name:var(--font-geist)] text-[12px] font-medium transition-colors ${
+                    className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border p-2 sm:px-2.5 sm:py-1.5 font-[family-name:var(--font-geist)] text-[12px] font-medium transition-colors ${
                       isWarmBeige
                         ? 'border-[#DFDBD0] bg-[#F2EFE8] text-[#2E2D2A] hover:bg-[#E8E3D8]'
                         : 'border-[#E5E5E0] bg-[#F6F6F4] text-[#2E2D2A] hover:bg-[#ECECE8]'
@@ -374,12 +376,12 @@ export default function Contact() {
                     {isCopied ? (
                       <>
                         <Check className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-                        <span>Copied</span>
+                        <span className="sr-only sm:not-sr-only">Copied</span>
                       </>
                     ) : (
                       <>
                         <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Copy</span>
+                        <span className="sr-only sm:not-sr-only">Copy</span>
                       </>
                     )}
                   </button>
@@ -426,7 +428,7 @@ export default function Contact() {
                       href={href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="block truncate font-[family-name:var(--font-geist)] text-[14.5px] font-medium text-[#141413] hover:underline"
+                      className="block py-0.5 [overflow-wrap:anywhere] font-[family-name:var(--font-geist)] text-[14px] font-medium max-[359px]:text-[12px] sm:text-[14.5px] text-[#141413] hover:underline"
                     >
                       {handle}
                     </a>
@@ -438,13 +440,13 @@ export default function Contact() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={`Visit ${label}`}
-                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border px-2.5 py-1.5 font-[family-name:var(--font-geist)] text-[12px] font-medium transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-lg border p-2 sm:px-2.5 sm:py-1.5 font-[family-name:var(--font-geist)] text-[12px] font-medium transition-colors ${
                     isWarmBeige
                       ? 'border-[#DFDBD0] bg-[#F2EFE8] text-[#2E2D2A] hover:bg-[#E8E3D8]'
                       : 'border-[#E5E5E0] bg-[#F6F6F4] text-[#2E2D2A] hover:bg-[#ECECE8]'
                   }`}
                 >
-                  <span>Visit</span>
+                  <span className="sr-only sm:not-sr-only">Visit</span>
                   <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>

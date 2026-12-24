@@ -60,6 +60,14 @@ export default function MainLayout() {
       <Sidebar />
       <main id="main-content" className="relative flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
         {headerTitle ? (
+          <div
+            aria-hidden="true"
+            className={`pointer-events-none absolute top-0 right-0 left-0 z-20 h-12 transition-colors md:right-3 ${
+              isWarmBeige ? 'bg-[#F5F2EB]' : 'bg-white'
+            }`}
+          />
+        ) : null}
+        {headerTitle ? (
           <div className="pointer-events-none absolute top-3.5 left-13 z-30 max-w-[calc(100%-7rem)] md:left-6">
             <p className="truncate font-[family-name:var(--font-geist)] text-[13.5px] font-medium text-[#5C5B57] select-none">
               {headerTitle}
@@ -77,7 +85,7 @@ export default function MainLayout() {
 
         {showBottomPromptBar ? (
           <div
-            className={`shrink-0 px-5 pt-2 pb-5 transition-colors sm:px-8 ${
+            className={`shrink-0 px-4 pt-2 pb-5 transition-colors sm:px-8 [@media(max-height:480px)]:pb-2 ${
               isWarmBeige ? 'bg-[#F5F2EB]' : 'bg-white'
             }`}
           >

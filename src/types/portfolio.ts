@@ -23,6 +23,25 @@ export interface PortfolioProfile {
   socialLinks: SocialLink[];
 }
 
+export interface ProjectImage {
+  src: string;
+  alt: string;
+}
+
+export interface ProjectMedia {
+  video: { src: string; poster: string };
+  preview: { src: string; poster: string };
+  images: ProjectImage[];
+}
+
+/** One numbered dropdown on the project page. */
+export interface ProjectSection {
+  title: string;
+  paragraphs?: string[];
+  bullets?: string[];
+  items?: { label: string; text: string }[];
+}
+
 export interface Project {
   id: string;
   title: string;
@@ -32,6 +51,13 @@ export interface Project {
   repoUrl?: string;
   liveUrl?: string;
   year: string;
+  media?: ProjectMedia;
+  sections?: ProjectSection[];
+  /** Short label shown on the right of the project card. */
+  category?: string;
+  /** What Dwight did on the project. Leave it out until it is confirmed. */
+  role?: string;
+  focus?: string[];
 }
 
 export interface Experience {

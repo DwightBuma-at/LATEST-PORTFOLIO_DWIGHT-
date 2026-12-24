@@ -161,7 +161,7 @@ export default function About() {
                   aria-selected={isSelected}
                   aria-label={slot.caption}
                   onClick={() => setActiveIndex(index)}
-                  className={`h-1.5 rounded-full transition-all ${
+                  className={`relative h-1.5 rounded-full transition-all before:absolute before:-inset-x-[4px] before:-inset-y-[10px] ${
                     isSelected ? 'w-5 bg-[#D97757]' : 'w-1.5 bg-[#CFCAC0] hover:bg-[#9C978D]'
                   }`}
                 />

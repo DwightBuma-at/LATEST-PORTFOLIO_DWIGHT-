@@ -106,7 +106,7 @@ export function ClaudeResponseShell({
   }, [shouldSkip, thinkingMs]);
 
   return (
-    <article className="mx-auto w-full max-w-[920px] px-5 pt-14 pb-10 sm:px-8 sm:pt-16">
+    <article className="mx-auto w-full max-w-[920px] px-4 pt-14 pb-10 sm:px-8 sm:pt-16">
       {/* User prompt bubble */}
       <div className="flex justify-end">
         <div
@@ -119,10 +119,10 @@ export function ClaudeResponseShell({
       </div>
 
       {/* Assistant thinking -> generated response */}
-      <section aria-labelledby={ariaLabelledBy} className="mt-8 flex items-start gap-3.5">
+      <section aria-labelledby={ariaLabelledBy} className="mt-6 flex flex-col items-start gap-3 sm:mt-8 sm:flex-row sm:gap-3.5">
         <StarburstIcon spinning={isThinking} />
 
-        <div className="min-w-0 flex-1">
+        <div className="w-full min-w-0 sm:w-auto sm:flex-1">
           <AnimatePresence mode="wait">
             {isThinking ? (
               <motion.div

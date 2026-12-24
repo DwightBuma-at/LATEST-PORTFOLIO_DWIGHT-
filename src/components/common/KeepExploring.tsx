@@ -23,12 +23,12 @@ export function KeepExploring({ links, delay = 0.2 }: KeepExploringProps) {
       <p className="font-[family-name:var(--font-geist)] text-[13px] font-normal text-[#6B6A65]">
         Keep exploring
       </p>
-      <div className="flex flex-col items-start gap-2.5">
+      <div className="flex flex-col items-start gap-1.5">
         {links.map((link) => (
           <Link
             key={link.to}
             to={link.to}
-            className="group inline-flex items-center gap-2.5 font-[family-name:var(--font-geist)] text-[14.5px] font-normal text-[#3D3C38] transition-colors hover:text-[#141413]"
+            className="group inline-flex items-center gap-2.5 py-1 font-[family-name:var(--font-geist)] text-[14.5px] font-normal text-[#3D3C38] transition-colors hover:text-[#141413]"
           >
             <CornerDownRight
               className="h-4 w-4 shrink-0 text-[#8A8882] transition-transform group-hover:translate-x-0.5 group-hover:text-[#141413]"

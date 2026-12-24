@@ -140,7 +140,7 @@ export default function TechStack() {
           {/* Code lines */}
           <div className="overflow-x-auto px-4 py-4 font-mono text-[13.5px] leading-[1.8]">
             {CODE_LINES.map((line, index) => (
-              <div key={index} className="flex gap-4 whitespace-nowrap">
+              <div key={index} className="flex gap-3 sm:gap-4">
                 <span className="w-6 shrink-0 text-right text-[#9C9B95] select-none">
                   {index + 1}
                 </span>
@@ -163,7 +163,7 @@ export default function TechStack() {
                     <span className="text-[#5C5B57]">: [</span>
                     {line.items!.map((item, idx) => (
                       <span key={item}>
-                        <span className="text-[#0F766E]">&quot;{item}&quot;</span>
+                        <span className="whitespace-nowrap text-[#0F766E]">&quot;{item}&quot;</span>
                         {idx < line.items!.length - 1 ? (
                           <span className="text-[#5C5B57]">, </span>
                         ) : null}
@@ -184,7 +184,7 @@ export default function TechStack() {
                   <span className="pl-8">
                     {line.items!.map((item, idx) => (
                       <span key={item}>
-                        <span className="text-[#0F766E]">&quot;{item}&quot;</span>
+                        <span className="whitespace-nowrap text-[#0F766E]">&quot;{item}&quot;</span>
                         {idx < line.items!.length - 1 || line.hasTrailingComma ? (
                           <span className="text-[#5C5B57]">, </span>
                         ) : null}

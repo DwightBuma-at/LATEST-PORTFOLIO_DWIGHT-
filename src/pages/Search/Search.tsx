@@ -34,7 +34,7 @@ export default function Search() {
               type="button"
               onClick={() => setThoughtOpen((prev) => !prev)}
               aria-expanded={thoughtOpen}
-              className="inline-flex items-center gap-2 text-[#6B6A65] transition-colors hover:text-[#141413]"
+              className="inline-flex items-center gap-2 py-0.5 text-[#6B6A65] transition-colors hover:text-[#141413]"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Thought for 2s</span>
@@ -57,7 +57,7 @@ export default function Search() {
               type="button"
               onClick={() => setSearchOpen((prev) => !prev)}
               aria-expanded={searchOpen}
-              className="inline-flex items-center gap-2 text-[#6B6A65] transition-colors hover:text-[#141413]"
+              className="inline-flex items-center gap-2 py-0.5 text-[#6B6A65] transition-colors hover:text-[#141413]"
             >
               <CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.75} aria-hidden="true" />
               <span>Searched Dwight&apos;s work</span>

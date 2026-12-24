@@ -32,6 +32,14 @@ const EXPLORE_PROMPTS = [
   { label: 'How can I hire Dwight?', to: '/contact', icon: Mail },
 ] as const;
 
+const FOCUS_MODES = [
+  { id: 'web-development', label: 'Web Development' },
+  { id: 'video-editing', label: 'Video Editing' },
+  { id: 'graphic-designs', label: 'Graphic Designs' },
+] as const;
+
+type FocusMode = (typeof FOCUS_MODES)[number]['id'];
+
 export interface PortfolioPromptBarProps {
   isWarmBeige: boolean;
   placeholder?: string;
@@ -43,7 +51,7 @@ export function PortfolioPromptBar({
 }: PortfolioPromptBarProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [mode, setMode] = useState<'overview' | 'work'>('overview');
+  const [mode, setMode] = useState<FocusMode>('web-development');
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -88,11 +96,11 @@ export function PortfolioPromptBar({
     <form
       onSubmit={handleSubmit}
       autoComplete="off"
-      className={`w-full rounded-[18px] border bg-white shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-shadow focus-within:border-[#C8C6BF] focus-within:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
+      className={`w-full rounded-[18px] [@media(max-height:480px)]:flex [@media(max-height:480px)]:items-center border bg-white shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-shadow focus-within:border-[#C8C6BF] focus-within:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
         isWarmBeige ? 'border-[#DFDBD0]' : 'border-[#E2E2DD]'
       }`}
     >
-      <div className="px-4 pt-3.5 pb-4">
+      <div className="px-4 pt-3.5 pb-4 [@media(max-height:480px)]:flex-1 [@media(max-height:480px)]:py-2.5">
         <label htmlFor="conversation-prompt-input" className="sr-only">
           Ask anything about Dwight
         </label>
@@ -103,18 +111,18 @@ export function PortfolioPromptBar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
-          className="w-full bg-transparent font-[family-name:var(--font-geist)] text-[15.5px] leading-relaxed font-normal text-[#141413] caret-[#141413] outline-none placeholder:text-[#6B6A65]"
+          className="w-full bg-transparent font-[family-name:var(--font-geist)] text-[16px] leading-relaxed lg:text-[15.5px] font-normal text-[#141413] caret-[#141413] outline-none placeholder:text-[#6B6A65]"
         />
       </div>
 
-      <div className="flex items-center justify-between gap-2 px-3 pb-2.5">
-        <div className="flex items-center gap-2">
+      <div className="flex items-center justify-between gap-2 px-3 pb-2.5 [@media(max-height:480px)]:pb-0">
+        <div className="flex min-w-0 items-center gap-2">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 type="button"
                 aria-label="Explore topics"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-md text-[#2E2D2A] transition-colors hover:bg-[#F2F2EF] hover:text-[#141413] data-[state=open]:bg-[#EAEAE6] data-[state=open]:text-[#141413]"
+                className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-[#2E2D2A] transition-colors hover:bg-[#F2F2EF] hover:text-[#141413] data-[state=open]:bg-[#EAEAE6] data-[state=open]:text-[#141413]"
               >
                 <Plus className="h-4 w-4" strokeWidth={1.85} aria-hidden="true" />
               </button>
@@ -152,35 +160,28 @@ export function PortfolioPromptBar({
           <div
             role="group"
             aria-label="Portfolio focus mode"
-            className="inline-flex items-center rounded-[8px] border border-[#E5E5E0] bg-[#F4F4F2] p-0.5"
+            className="inline-flex max-w-full items-center overflow-x-auto [@media(max-height:480px)]:hidden rounded-[8px] border border-[#E5E5E0] bg-[#F4F4F2] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            <button
-              type="button"
-              onClick={() => setMode('overview')}
-              className={`rounded-[6px] px-2.5 py-0.5 text-[12px] font-medium transition-colors ${
-                mode === 'overview'
-                  ? 'bg-white text-[#141413] shadow-xs'
-                  : 'text-[#3D3C38] hover:text-[#141413]'
-              }`}
-            >
-              Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => setMode('work')}
-              className={`rounded-[6px] px-2.5 py-0.5 text-[12px] font-medium transition-colors ${
-                mode === 'work'
-                  ? 'bg-white text-[#141413] shadow-xs'
-                  : 'text-[#3D3C38] hover:text-[#141413]'
-              }`}
-            >
-              Work
-            </button>
+            {FOCUS_MODES.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                aria-pressed={mode === item.id}
+                onClick={() => setMode(item.id)}
+                className={`shrink-0 whitespace-nowrap rounded-[6px] px-2.5 py-1 lg:py-0.5 text-[12px] font-medium transition-colors ${
+                  mode === item.id
+                    ? 'bg-[#D97757] text-white shadow-xs'
+                    : 'text-[#3D3C38] hover:text-[#141413]'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
-          <span className="hidden items-center gap-1 text-[12px] sm:inline-flex">
+        <div className="flex shrink-0 items-center gap-2">
+          <span className="hidden items-center gap-1 text-[12px] lg:inline-flex">
             <span className="font-semibold text-[#141413]">Dwight</span>
             <span className="font-medium text-[#4A4945]">Portfolio</span>
             <ChevronDown className="h-3 w-3 text-[#4A4945]" aria-hidden="true" />
