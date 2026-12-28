@@ -21,7 +21,7 @@ The **Complaint Management System** is the benchmark for every project in this p
 1. Icon, title, one-line summary, "Live" badge (only with a `liveUrl`), category, and arrow
 2. When open: silent looping preview, category and year, summary, tech tags, and "Open case study"
 
-`ProjectCard.tsx` currently gives every project with media the shield icon. When adding the next project, add an icon choice to the project data so each project has its own.
+Each project sets its own `icon` in `src/data/projects.ts`. To add a new one, extend `ProjectIcon` in `src/types/portfolio.ts` and `ICONS` in `ProjectCard.tsx`.
 
 ## Project page order
 

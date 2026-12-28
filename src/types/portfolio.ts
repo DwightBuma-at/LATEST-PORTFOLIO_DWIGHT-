@@ -42,12 +42,16 @@ export interface ProjectSection {
   items?: { label: string; text: string }[];
 }
 
+export type ProjectIcon = 'shield' | 'bus';
+
 export interface Project {
   id: string;
   title: string;
   summary: string;
   tags: string[];
   featured: boolean;
+  /** Icon on the project card. Projects without one show a folder. */
+  icon?: ProjectIcon;
   repoUrl?: string;
   liveUrl?: string;
   year: string;

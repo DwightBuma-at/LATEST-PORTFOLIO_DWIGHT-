@@ -2,6 +2,7 @@ export type {
   Experience,
   PortfolioProfile,
   Project,
+  ProjectIcon,
   ProjectImage,
   ProjectMedia,
   ProjectSection,

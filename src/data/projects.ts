@@ -1,6 +1,7 @@
 import type { Project } from '@/types';
 
 const CMS_MEDIA = '/projects/complaint-management-system';
+const DC_BUS_MEDIA = '/projects/dc-bus';
 
 export const projects: Project[] = [
   {
@@ -10,6 +11,7 @@ export const projects: Project[] = [
       'A full-stack complaint system for districts in Davao City. Residents submit and follow complaints, district staff manage them and export report logs, and a Super Admin portal oversees districts and users.',
     tags: ['React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Express', 'Firestore'],
     featured: true,
+    icon: 'shield',
     repoUrl: 'https://github.com/DwightBuma-at/Complaint-Management-System-V2',
     liveUrl: 'https://cms-davao.vercel.app/',
     category: 'Web System',
@@ -191,12 +193,184 @@ export const projects: Project[] = [
     },
   },
   {
-    id: 'project-placeholder-2',
-    title: '[Featured Project 2]',
-    summary: 'Placeholder project description. Replace with actual project scope and outcomes.',
-    tags: ['Vite', 'UI Architecture'],
+    id: 'dc-bus',
+    title: 'DC Bus Live',
+    summary:
+      'A bus tracking web app for the free Davao City Interim Bus Service. Commuters see the routes, stops, and estimated arrival times on one map, so they know whether to wait or go.',
+    tags: ['React', 'TypeScript', 'Tailwind CSS', 'Three.js', 'Express', 'WebSockets', 'SQLite'],
     featured: true,
-    year: 'YYYY',
+    icon: 'bus',
+    repoUrl: 'https://github.com/DwightBuma-at/DC-BUS',
+    liveUrl: 'https://dc-bus.vercel.app/',
+    category: 'Web System',
+    focus: ['Web System', 'Maps & Tracking', 'Public Transport'],
+    year: '2026',
+    sections: [
+      {
+        title: 'Problem and purpose',
+        paragraphs: [
+          'The DC Bus is a free ride in Davao City, but commuters often do not know where the bus is. They wait, guess, or pay for another ride.',
+          'The purpose of this system is to take away the guessing. Commuters open one map, find their stop, and decide whether to wait or go.',
+        ],
+      },
+      {
+        title: 'Solution',
+        paragraphs: [
+          'One web app that shows the bus routes, the stops, and how many minutes away the next bus is. It works on a phone or a computer, and commuters do not need an account.',
+          'Buses on the map follow the service schedule for now. The backend is ready to receive real GPS locations, which is the next step.',
+        ],
+      },
+      {
+        title: 'Why it is useful',
+        items: [
+          {
+            label: 'Know before you wait',
+            text: 'Every stop shows the next buses and the estimated minutes until they arrive.',
+          },
+          {
+            label: 'Find the right stop',
+            text: 'Commuters can search for a stop or let the app list the ones nearest to them.',
+          },
+          {
+            label: 'Follow one bus',
+            text: 'The map stays on the chosen bus and lists its next stops.',
+          },
+          {
+            label: 'See the route first',
+            text: 'A 3D ride shows the trip from outside the bus or from the driver’s view.',
+          },
+        ],
+      },
+      {
+        title: 'What I built',
+        bullets: [
+          'Map with 9 routes and 59 stops in Davao City',
+          'Estimated arrival times for every stop',
+          'Search for stops and routes',
+          'List of the nearest stops, using the location of the device',
+          'Morning and evening trips for each route',
+          'Follow mode for a moving bus',
+          '3D ride along a route, with outside and driver views',
+          'Preview of the next trips when no buses are running',
+        ],
+      },
+      {
+        title: 'Interfaces',
+        items: [
+          {
+            label: 'Map',
+            text: 'For finding a stop, checking arrival times, and following a bus.',
+          },
+          { label: 'Routes', text: 'For looking up each route with its stops and times.' },
+          {
+            label: 'About',
+            text: 'For the service hours, where the data comes from, and what the estimates mean.',
+          },
+        ],
+      },
+      {
+        title: 'Architecture',
+        paragraphs: [
+          'The frontend is a React and TypeScript single-page app. The public site can run without a server, because the routes, stops, and timetable are saved as files and the browser places each bus by the time of day.',
+        ],
+        items: [
+          { label: 'Frontend', text: 'The map, the route pages, and the 3D ride.' },
+          {
+            label: 'API',
+            text: 'Express routes for transit data, login, fleet, trips, ridership, and tracking.',
+          },
+          {
+            label: 'Live updates',
+            text: 'A WebSocket server that sends new bus locations to every open map.',
+          },
+          {
+            label: 'Database',
+            text: 'SQLite, which stores routes, stops, buses, drivers, trips, and locations.',
+          },
+        ],
+      },
+      {
+        title: 'Backend and data',
+        bullets: [
+          'Each GPS device has its own key and can only report for its own bus',
+          'Zod checks every location before it is saved',
+          'A bus is marked live, stale, or offline by the age of its last location',
+          'Login uses JSON Web Tokens with admin, dispatcher, and driver roles',
+          'The number of location requests is limited to protect the server',
+        ],
+      },
+      {
+        title: 'Technical challenges',
+        items: [
+          {
+            label: 'No timetable per route',
+            text: 'The city publishes service hours only, so the system estimates each trip and labels the times as estimates.',
+          },
+          {
+            label: 'Late GPS updates',
+            text: 'An older location is kept in the history but never replaces a newer one on the map.',
+          },
+          {
+            label: 'Hosting without a server',
+            text: 'The public site uses exported data files, so it can be hosted as a static website.',
+          },
+        ],
+      },
+      {
+        title: 'Tech stack',
+        items: [
+          {
+            label: 'Frontend',
+            text: 'React, TypeScript, Vite, Tailwind CSS, React Router, TanStack Query, Zustand',
+          },
+          { label: 'Map and 3D', text: 'Leaflet, MapLibre GL, OpenStreetMap data, Three.js' },
+          { label: 'Backend', text: 'Node.js, Express, REST API, WebSockets, Zod, Swagger UI' },
+          { label: 'Database', text: 'SQLite' },
+          { label: 'Login and API', text: 'JSON Web Tokens, bcrypt.js, Helmet, CORS' },
+          { label: 'Tools', text: 'Vitest, ESLint, Git, GitHub' },
+          { label: 'Hosting', text: 'Vercel' },
+        ],
+      },
+      {
+        title: 'Outcome',
+        paragraphs: [
+          'An internship project that is live online, with a working map, routes, stops, and estimated arrival times. The next step is GPS on every bus, so the map can show real locations.',
+          'This is an independent project and is not run by the City Government of Davao.',
+        ],
+      },
+    ],
+    media: {
+      video: {
+        src: `${DC_BUS_MEDIA}/demo.mp4`,
+        poster: `${DC_BUS_MEDIA}/demo-poster.jpg`,
+      },
+      preview: {
+        src: `${DC_BUS_MEDIA}/preview.mp4`,
+        poster: `${DC_BUS_MEDIA}/preview-poster.jpg`,
+      },
+      images: [
+        {
+          src: `${DC_BUS_MEDIA}/1-see-your-bus.webp`,
+          alt: 'See your bus coming. Free rides. One live map. A blue DC Bus in Davao City, arriving in 4 minutes.',
+        },
+        {
+          src: `${DC_BUS_MEDIA}/2-one-live-map.webp`,
+          alt: 'One city. One live map. The DC Bus routes across Davao City, with 9 routes and 59 stops.',
+        },
+        {
+          src: `${DC_BUS_MEDIA}/3-wait-or-go.webp`,
+          alt: 'Wait or go? Now you know. A phone shows the next buses at Matina Crossing.',
+        },
+        {
+          src: `${DC_BUS_MEDIA}/4-bus-map-you.webp`,
+          alt: 'Bus. Map. You. The bus shares its location, the map moves with it, and you know when it comes.',
+        },
+        {
+          src: `${DC_BUS_MEDIA}/5-made-in-davao.webp`,
+          alt: 'Made in Davao. Made to travel. A DC Bus on top of a globe, with Davao City marked.',
+        },
+      ],
+    },
   },
   {
     id: 'project-placeholder-3',

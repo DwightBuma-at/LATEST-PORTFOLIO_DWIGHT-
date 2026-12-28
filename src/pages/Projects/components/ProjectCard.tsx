@@ -1,10 +1,12 @@
 import { useId } from 'react';
-import { ArrowRight, ChevronDown, Folder, ShieldCheck } from 'lucide-react';
+import { ArrowRight, BusFront, ChevronDown, Folder, ShieldCheck } from 'lucide-react';
 import { AnimatePresence, motion, useReducedMotion, type Variants } from 'motion/react';
 import { Link } from 'react-router';
 import { BorderBeam } from '@/components/magicui/border-beam';
 import { EASE_OUT } from '@/pages/Projects/components/motion';
-import type { Project } from '@/types';
+import type { Project, ProjectIcon } from '@/types';
+
+const ICONS: Record<ProjectIcon, typeof Folder> = { shield: ShieldCheck, bus: BusFront };
 
 const BODY_VARIANTS: Variants = {
   hidden: {},
@@ -31,8 +33,8 @@ interface ProjectCardProps {
 export function ProjectCard({ project, isWarmBeige, isOpen, onToggle }: ProjectCardProps) {
   const bodyId = useId();
   const reducedMotion = useReducedMotion();
-  const { title, summary, tags, year, category, liveUrl, media } = project;
-  const Icon = media ? ShieldCheck : Folder;
+  const { title, summary, tags, year, category, liveUrl, media, icon } = project;
+  const Icon = icon ? ICONS[icon] : Folder;
   const lineClass = isWarmBeige ? 'border-[#DFDBD0]' : 'border-[#E5E5E0]';
   const tileClass = isWarmBeige ? 'bg-[#F1EDE3]' : 'bg-[#F7F7F5]';
 
