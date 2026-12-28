@@ -33,13 +33,20 @@ interface ProjectCardProps {
 export function ProjectCard({ project, isWarmBeige, isOpen, onToggle }: ProjectCardProps) {
   const bodyId = useId();
   const reducedMotion = useReducedMotion();
-  const { title, summary, tags, year, category, liveUrl, media, icon } = project;
+  const { title, summary, tags, year, category, liveUrl, media, icon, themeColor } = project;
   const Icon = icon ? ICONS[icon] : Folder;
-  const lineClass = isWarmBeige ? 'border-[#DFDBD0]' : 'border-[#E5E5E0]';
-  const tileClass = isWarmBeige ? 'bg-[#F1EDE3]' : 'bg-[#F7F7F5]';
+  const themed = Boolean(themeColor);
+  const plainLineClass = isWarmBeige ? 'border-[#DFDBD0]' : 'border-[#E5E5E0]';
+  const plainTileClass = isWarmBeige ? 'bg-[#F1EDE3]' : 'bg-[#F7F7F5]';
+  const lineClass = themed ? 'border-white/20' : plainLineClass;
+  const tileClass = themed ? 'bg-white/10' : plainTileClass;
+  const titleClass = themed ? 'text-white' : 'text-[#141413]';
+  const mutedClass = themed ? 'text-white/90' : 'text-[#5C5B57]';
+  const accentClass = themed ? 'text-[#FFC93C]' : 'text-[#C15F3C]';
 
   return (
     <article
+      style={themeColor ? { backgroundColor: themeColor } : undefined}
       className={`group/card relative rounded-2xl border font-[family-name:var(--font-geist)] transition-[border-color,box-shadow,translate] duration-300 ${
         isWarmBeige ? 'bg-[#FAF8F3]' : 'bg-white'
       } ${
@@ -57,7 +64,7 @@ export function ProjectCard({ project, isWarmBeige, isOpen, onToggle }: ProjectC
           className="flex w-full items-center gap-3.5 rounded-2xl p-4 text-left outline-none focus-visible:ring-2 focus-visible:ring-[#D97757] sm:gap-4"
         >
           <span
-            className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border text-[#C15F3C] ${lineClass} ${tileClass}`}
+            className={`inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border ${accentClass} ${lineClass} ${tileClass}`}
           >
             <Icon
               className="h-5 w-5 transition-transform duration-300 group-hover/card:scale-110 group-hover/card:-rotate-6"
@@ -66,16 +73,16 @@ export function ProjectCard({ project, isWarmBeige, isOpen, onToggle }: ProjectC
             />
           </span>
           <span className="min-w-0 flex-1">
-            <span className="block text-[16px] font-medium text-[#141413] lg:truncate">
+            <span className={`block text-[16px] font-medium lg:truncate ${titleClass}`}>
               {title}
             </span>
-            <span className="mt-0.5 line-clamp-2 text-[14px] text-[#5C5B57] lg:line-clamp-1">
+            <span className={`mt-0.5 line-clamp-2 text-[14px] lg:line-clamp-1 ${mutedClass}`}>
               {summary}
             </span>
           </span>
           <span className="hidden shrink-0 flex-col items-end gap-1 sm:flex">
             {liveUrl ? (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/35 px-2.5 py-0.5 text-[12px] font-medium text-[#166534]">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[#15803D]/35 bg-white px-2.5 py-0.5 text-[12px] font-medium text-[#166534]">
                 <span className="relative flex h-1.5 w-1.5" aria-hidden="true">
                   <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#15803D] opacity-60" />
                   <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#15803D]" />
@@ -83,10 +90,14 @@ export function ProjectCard({ project, isWarmBeige, isOpen, onToggle }: ProjectC
                 Live
               </span>
             ) : null}
-            {category ? <span className="text-[12.5px] text-[#6B6A65]">{category}</span> : null}
+            {category ? (
+              <span className={`text-[12.5px] ${themed ? 'text-white/90' : 'text-[#6B6A65]'}`}>
+                {category}
+              </span>
+            ) : null}
           </span>
           <ChevronDown
-            className={`h-[18px] w-[18px] shrink-0 text-[#C15F3C] transition-transform duration-300 ${
+            className={`h-[18px] w-[18px] shrink-0 transition-transform duration-300 ${accentClass} ${
               isOpen ? 'rotate-180' : ''
             }`}
             strokeWidth={1.8}
@@ -136,13 +147,13 @@ export function ProjectCard({ project, isWarmBeige, isOpen, onToggle }: ProjectC
                 <div className="min-w-0 flex-1 space-y-3">
                   <motion.p
                     variants={ITEM_VARIANTS}
-                    className="font-mono text-[12.5px] text-[#A84B2B]"
+                    className={`font-mono text-[12.5px] ${themed ? 'text-[#FFC93C]' : 'text-[#A84B2B]'}`}
                   >
                     {[category, year].filter(Boolean).join(' · ')}
                   </motion.p>
                   <motion.p
                     variants={ITEM_VARIANTS}
-                    className="text-[15px] leading-[1.65] text-[#2E2D2A]"
+                    className={`text-[15px] leading-[1.65] ${themed ? 'text-white' : 'text-[#2E2D2A]'}`}
                   >
                     {summary}
                   </motion.p>
@@ -151,7 +162,7 @@ export function ProjectCard({ project, isWarmBeige, isOpen, onToggle }: ProjectC
                       <motion.li
                         key={tag}
                         variants={CHIP_VARIANTS}
-                        className={`rounded-lg border px-2.5 py-1 font-mono text-[12.5px] text-[#3D3C38] ${lineClass} ${tileClass}`}
+                        className={`rounded-lg border px-2.5 py-1 font-mono text-[12.5px] ${themed ? 'text-white' : 'text-[#3D3C38]'} ${lineClass} ${tileClass}`}
                       >
                         {tag}
                       </motion.li>

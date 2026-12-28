@@ -52,6 +52,8 @@ export interface Project {
   featured: boolean;
   /** Icon on the project card. Projects without one show a folder. */
   icon?: ProjectIcon;
+  /** The project's own dark color, used as the card background. Card text turns white on it. */
+  themeColor?: string;
   repoUrl?: string;
   liveUrl?: string;
   year: string;
