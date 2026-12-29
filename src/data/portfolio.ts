@@ -11,11 +11,20 @@ export const portfolio: PortfolioProfile = {
   aboutSummary:
     '23-year-old Full Stack Developer from the Philippines building AI-powered solutions, SaaS business platforms, and custom web systems.',
   aboutParagraphs: [
-    "Dwight Anthony Cagande Buma-at is a 23 year old Full Stack Developer from the Philippines focused on software development, AI solutions, AI automation, SaaS platforms, custom web systems, and AI video editing and UGC content. He holds a Bachelor's degree in Information Technology, major in Software Development, from Ateneo de Davao University.",
+    "Dwight Anthony Cagande Buma-at is a 23 year old Full Stack Developer and AI Video Creator from the Philippines. He focuses on software development, AI solutions, AI automation, SaaS platforms, and custom web systems, and uses AI for video creation, video editing (view projects), social media ads, and UGC content. He holds a Bachelor's degree in Information Technology, major in Software Development, from Ateneo de Davao University.",
     'Starting with client projects while still in university, Dwight builds complete systems from concept to deployment. He handles authentication, databases, and responsive interfaces with a focus on automating manual workflows and delivering measurable results.',
     'He uses AI as a practical engineering tool to build faster while carefully reviewing and testing every output to maintain clean, dependable production code. Passionate about emerging tools in AI and software development, he continually refines his skills every day.',
-    'Outside of development, Dwight enjoys the gym, running, exploring new places, and great coffee. As the youngest of three siblings, with two older sisters who are a Diplomate of Internal Medicine and a Certified Public Accountant (CPA), he brings strong discipline and attention to detail to every project.',
+    'Outside of development, Dwight enjoys the gym, running, exploring new places, and great coffee. He brings the same consistency to his work: show up every day, get a little better, and finish what he starts.',
   ],
+  video: {
+    role: 'Video Creator & Editor',
+    specialty: 'AI Videos and Social Media Ads',
+    aboutParagraphs: [
+      "Dwight Anthony Cagande Buma-at is a 23 year old Video Creator and Video Editor from the Philippines who works with AI. He makes videos, social media ads, and UGC content using tools like Google Flow and CapCut. He holds a Bachelor's degree in Information Technology, major in Software Development, from Ateneo de Davao University.",
+      'He is also a Full Stack Developer, so he can work on both the video and the website or landing page it leads to. He uses AI to work faster, and carefully reviews every output before it goes out.',
+      'Outside of work, Dwight enjoys the gym, running, exploring new places, and great coffee. He brings the same consistency to his work: show up every day, get a little better, and finish what he starts.',
+    ],
+  },
   availability: 'Available',
   socialLinks: [
     {

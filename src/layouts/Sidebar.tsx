@@ -4,28 +4,30 @@ import {
   Folder,
   Inbox,
   Laptop,
-  LayoutGrid,
   Layers,
   Mail,
   PanelLeft,
   Plus,
   User,
 } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useLocation } from 'react-router';
-import {
-  Sheet,
-  SheetContent,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { projects } from '@/data/projects';
+import { isVideoPage, useFocusMode } from '@/lib/focusMode';
+
+/** Menu items fold away and unfold when switching between web development and video editing. */
+const FOLD = {
+  initial: { height: 0, opacity: 0, x: -14 },
+  animate: { height: 'auto', opacity: 1, x: 0 },
+  exit: { height: 0, opacity: 0, x: -14 },
+  transition: { duration: 0.34, ease: [0.22, 1, 0.36, 1] },
+} as const;
 
 const NAV_ITEMS = [
   { label: 'About', to: '/about', icon: User },
   { label: 'Projects', to: '/projects', icon: Folder },
-  { label: 'Artifacts', to: '/artifacts', icon: LayoutGrid },
   { label: 'Experience', to: '/experience', icon: Briefcase },
   { label: 'Tech Stack', to: '/tech-stack', icon: Layers },
   { label: 'Gear', to: '/gear', icon: Laptop },
@@ -35,7 +37,6 @@ const NAV_ITEMS = [
 const ROUTE_LABELS: Record<string, string> = {
   '/about': 'Who is Dwight?',
   '/projects': 'What has Dwight built?',
-  '/artifacts': "Explore Dwight's artifacts",
   '/experience': 'Where has Dwight worked?',
   '/tech-stack': 'What technologies does Dwight use?',
   '/gear': 'What gear does Dwight use?',
@@ -87,7 +88,9 @@ function SidebarBody({
   onToggle?: () => void;
   onNavigate?: () => void;
 }) {
-  const { pathname, search } = useLocation();
+  const { search } = useLocation();
+  const { isVideo, role, page: pathname, toPath } = useFocusMode();
+  const navItems = isVideo ? NAV_ITEMS.filter((item) => isVideoPage(item.to)) : NAV_ITEMS;
   const activeProjectId = new URLSearchParams(search).get('project');
 
   return (
@@ -112,9 +115,9 @@ function SidebarBody({
 
         {!collapsed ? (
           <Link
-            to="/"
+            to={toPath('/')}
             onClick={onNavigate}
-            className="inline-flex items-center gap-2 overflow-hidden whitespace-nowrap rounded-md px-1 py-1 text-[15px] leading-none font-semibold tracking-tight text-[#141413]"
+            className="inline-flex items-center gap-2 overflow-hidden rounded-md px-1 py-1 text-[15px] leading-none font-semibold tracking-tight whitespace-nowrap text-[#141413]"
           >
             <SidebarBrandMark />
             <span>Dwight</span>
@@ -128,7 +131,7 @@ function SidebarBody({
           const isNewActive = pathname === '/';
           const newLink = (
             <Link
-              to="/"
+              to={toPath('/')}
               onClick={onNavigate}
               aria-label="New"
               aria-current={isNewActive ? 'page' : undefined}
@@ -161,116 +164,123 @@ function SidebarBody({
       </div>
 
       {/* Scrollable navigation + pinned + recents */}
-      <div className="flex-1 overflow-y-auto overflow-x-hidden px-2.5 pb-4">
-        <nav aria-label="Primary sidebar navigation" className="space-y-[1px]">
-          {NAV_ITEMS.map(({ label, to, icon: Icon }) => {
-            const isActive = pathname === to;
-            const linkEl = (
-              <Link
-                key={to}
-                to={to}
-                state={{ skipThinking: true }}
-                onClick={onNavigate}
-                aria-label={label}
-                aria-current={isActive ? 'page' : undefined}
-                className={`flex h-[34px] items-center overflow-hidden rounded-lg ${
-                  collapsed ? 'w-9 justify-center' : 'w-full gap-[10px] px-2.5'
-                } ${
-                  isActive
-                    ? 'bg-[#D97757] font-medium text-white'
-                    : 'font-normal text-[#2E2D2A] hover:bg-[#E8E8E2] hover:text-[#141413]'
-                }`}
-              >
-                <Icon
-                  className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#4A4945]'}`}
-                  strokeWidth={1.8}
-                  aria-hidden="true"
-                />
-                {!collapsed ? <span className="truncate text-[14.5px]">{label}</span> : null}
-              </Link>
-            );
+      <div className="flex-1 overflow-x-hidden overflow-y-auto px-2.5 pb-4">
+        <nav aria-label="Primary sidebar navigation">
+          <AnimatePresence initial={false}>
+            {navItems.map(({ label, to, icon: Icon }) => {
+              const isActive = pathname === to;
+              const linkEl = (
+                <Link
+                  to={toPath(to)}
+                  state={{ skipThinking: true }}
+                  onClick={onNavigate}
+                  aria-label={label}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={`flex h-[34px] items-center overflow-hidden rounded-lg ${
+                    collapsed ? 'w-9 justify-center' : 'w-full gap-[10px] px-2.5'
+                  } ${
+                    isActive
+                      ? 'bg-[#D97757] font-medium text-white'
+                      : 'font-normal text-[#2E2D2A] hover:bg-[#E8E8E2] hover:text-[#141413]'
+                  }`}
+                >
+                  <Icon
+                    className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#4A4945]'}`}
+                    strokeWidth={1.8}
+                    aria-hidden="true"
+                  />
+                  {!collapsed ? <span className="truncate text-[14.5px]">{label}</span> : null}
+                </Link>
+              );
 
-            if (!collapsed) return linkEl;
-
-            return (
-              <Tooltip key={to}>
-                <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
-                <TooltipContent side="right">{label}</TooltipContent>
-              </Tooltip>
-            );
-          })}
+              return (
+                <motion.div key={to} {...FOLD} className="overflow-hidden pb-[1px]">
+                  {collapsed ? (
+                    <Tooltip>
+                      <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
+                      <TooltipContent side="right">{label}</TooltipContent>
+                    </Tooltip>
+                  ) : (
+                    linkEl
+                  )}
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
         </nav>
 
-        {!collapsed ? (
-          <>
-            {/* Pinned projects */}
-            <div className="mt-5">
-              <p className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[#6B6A65]">
-                Pinned projects
-              </p>
-              <div className="space-y-[1px]">
-                {projects.map((project) => {
-                  const isPinnedActive =
-                    pathname === '/projects' && activeProjectId === project.id;
-                  return (
-                    <Link
-                      key={project.id}
-                      to={`/projects?project=${project.id}`}
-                      state={{ recentLabel: project.title, skipThinking: true }}
-                      onClick={onNavigate}
-                      aria-current={isPinnedActive ? 'page' : undefined}
-                      className={`flex h-[34px] items-center gap-[10px] rounded-lg px-2.5 text-[14.5px] ${
-                        isPinnedActive
-                          ? 'bg-[#D97757] font-medium text-white'
-                          : 'font-normal text-[#2E2D2A] hover:bg-[#E8E8E2] hover:text-[#141413]'
-                      }`}
-                    >
-                      <Inbox
-                        className={`h-4 w-4 shrink-0 ${isPinnedActive ? 'text-white' : 'text-[#4A4945]'}`}
-                        strokeWidth={1.8}
-                        aria-hidden="true"
-                      />
-                      <span className="truncate">{project.title}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Recents */}
-            <div className="mt-5">
-              <p className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[#6B6A65]">Recents</p>
-              {recents.length === 0 ? (
-                <p className="px-2.5 py-1 text-[13px] leading-relaxed text-[#6B6A65]">
-                  Conversations you start will show up here.
+        <AnimatePresence initial={false}>
+          {!collapsed && !isVideo ? (
+            <motion.div key="projects-and-recents" {...FOLD} className="overflow-hidden">
+              {/* Pinned projects */}
+              <div className="mt-5">
+                <p className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[#6B6A65]">
+                  Pinned projects
                 </p>
-              ) : (
                 <div className="space-y-[1px]">
-                  {recents.map((item, index) => {
-                    const isRecentActive =
-                      pathname === '/search' && item.to === `${pathname}${search}`;
+                  {projects.map((project) => {
+                    const isPinnedActive =
+                      pathname === '/projects' && activeProjectId === project.id;
                     return (
                       <Link
-                        key={`${item.to}-${index}`}
-                        to={item.to}
-                        state={{ fromRecents: true, skipThinking: true }}
+                        key={project.id}
+                        to={`/projects?project=${project.id}`}
+                        state={{ recentLabel: project.title, skipThinking: true }}
                         onClick={onNavigate}
-                        aria-current={isRecentActive ? 'page' : undefined}
-                        className={`flex h-[34px] items-center rounded-lg px-2.5 text-[14.5px] ${
-                          isRecentActive
+                        aria-current={isPinnedActive ? 'page' : undefined}
+                        className={`flex h-[34px] items-center gap-[10px] rounded-lg px-2.5 text-[14.5px] ${
+                          isPinnedActive
                             ? 'bg-[#D97757] font-medium text-white'
                             : 'font-normal text-[#2E2D2A] hover:bg-[#E8E8E2] hover:text-[#141413]'
                         }`}
                       >
-                        <span className="truncate">{item.label}</span>
+                        <Inbox
+                          className={`h-4 w-4 shrink-0 ${isPinnedActive ? 'text-white' : 'text-[#4A4945]'}`}
+                          strokeWidth={1.8}
+                          aria-hidden="true"
+                        />
+                        <span className="truncate">{project.title}</span>
                       </Link>
                     );
                   })}
                 </div>
-              )}
-            </div>
-          </>
-        ) : null}
+              </div>
+
+              {/* Recents */}
+              <div className="mt-5">
+                <p className="px-2.5 pb-1.5 text-[11.5px] font-medium text-[#6B6A65]">Recents</p>
+                {recents.length === 0 ? (
+                  <p className="px-2.5 py-1 text-[13px] leading-relaxed text-[#6B6A65]">
+                    Conversations you start will show up here.
+                  </p>
+                ) : (
+                  <div className="space-y-[1px]">
+                    {recents.map((item, index) => {
+                      const isRecentActive =
+                        pathname === '/search' && item.to === `${pathname}${search}`;
+                      return (
+                        <Link
+                          key={`${item.to}-${index}`}
+                          to={item.to}
+                          state={{ fromRecents: true, skipThinking: true }}
+                          onClick={onNavigate}
+                          aria-current={isRecentActive ? 'page' : undefined}
+                          className={`flex h-[34px] items-center rounded-lg px-2.5 text-[14.5px] ${
+                            isRecentActive
+                              ? 'bg-[#D97757] font-medium text-white'
+                              : 'font-normal text-[#2E2D2A] hover:bg-[#E8E8E2] hover:text-[#141413]'
+                          }`}
+                        >
+                          <span className="truncate">{item.label}</span>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
 
       {/* Bottom user footer */}
@@ -278,7 +288,7 @@ function SidebarBody({
         <Tooltip open={collapsed ? undefined : false}>
           <TooltipTrigger asChild>
             <Link
-              to="/about"
+              to={toPath('/about')}
               state={{ skipThinking: true }}
               onClick={onNavigate}
               aria-label="Dwight"
@@ -298,13 +308,13 @@ function SidebarBody({
                     &middot;
                   </span>
                   <span className="truncate text-[12px] text-[#5C5B57] transition-colors group-hover:text-white/90">
-                    Full Stack Developer
+                    {role}
                   </span>
                 </div>
               ) : null}
             </Link>
           </TooltipTrigger>
-          <TooltipContent side="right">Dwight &middot; Full Stack Developer</TooltipContent>
+          <TooltipContent side="right">Dwight &middot; {role}</TooltipContent>
         </Tooltip>
       </div>
     </div>
@@ -313,6 +323,7 @@ function SidebarBody({
 
 export default function Sidebar() {
   const { key: locationKey, pathname, search, state } = useLocation();
+  const { isVideo } = useFocusMode();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tracked, setTracked] = useState({ key: locationKey, pathname });
@@ -326,7 +337,7 @@ export default function Sidebar() {
     const fromRecents = Boolean(navState?.fromRecents);
     const label = navState?.recentLabel?.trim() || ROUTE_LABELS[pathname];
 
-    if (pathname !== '/' && label && !fromRecents) {
+    if (pathname !== '/' && label && !fromRecents && !isVideo) {
       const target = `${pathname}${search}`;
       if (cameFromNew) {
         setRecents((prev) =>

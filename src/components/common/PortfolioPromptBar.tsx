@@ -6,7 +6,6 @@ import {
   ChevronRight,
   Folder,
   Laptop,
-  LayoutGrid,
   Layers,
   Mail,
   MessageSquare,
@@ -21,24 +20,18 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { FocusModeTabs } from '@/components/common/FocusModeTabs';
+import { isVideoPage, useFocusMode } from '@/lib/focusMode';
+import { getSearchRoute } from '@/lib/searchRoute';
 
 const EXPLORE_PROMPTS = [
   { label: 'Who is Dwight?', to: '/about', icon: MessageSquare },
   { label: 'What has Dwight built?', to: '/projects', icon: Folder },
-  { label: "Explore Dwight's artifacts", to: '/artifacts', icon: LayoutGrid },
   { label: 'Where has Dwight worked?', to: '/experience', icon: Briefcase },
   { label: 'What technologies does Dwight use?', to: '/tech-stack', icon: Layers },
   { label: 'What gear does Dwight use?', to: '/gear', icon: Laptop },
   { label: 'How can I hire Dwight?', to: '/contact', icon: Mail },
 ] as const;
-
-const FOCUS_MODES = [
-  { id: 'web-development', label: 'Web Development' },
-  { id: 'video-editing', label: 'Video Editing' },
-  { id: 'graphic-designs', label: 'Graphic Designs' },
-] as const;
-
-type FocusMode = (typeof FOCUS_MODES)[number]['id'];
 
 export interface PortfolioPromptBarProps {
   isWarmBeige: boolean;
@@ -51,52 +44,27 @@ export function PortfolioPromptBar({
 }: PortfolioPromptBarProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const [mode, setMode] = useState<FocusMode>('web-development');
+  const { isVideo, toPath } = useFocusMode();
+  const prompts = isVideo
+    ? EXPLORE_PROMPTS.filter((item) => isVideoPage(item.to)).map((item) =>
+        item.to === '/projects' ? { ...item, label: 'What videos has Dwight made?' } : item,
+      )
+    : EXPLORE_PROMPTS;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = query.trim();
-    const normalized = trimmed.toLowerCase();
-    if (!normalized) return;
-
-    let targetRoute = `/search?q=${encodeURIComponent(trimmed)}`;
-    if (normalized.includes('about') || normalized.includes('bio') || normalized.includes('who')) {
-      targetRoute = '/about';
-    } else if (
-      normalized.includes('project') ||
-      normalized.includes('built') ||
-      normalized.includes('portfolio')
-    ) {
-      targetRoute = '/projects';
-    } else if (normalized.includes('exp') || normalized.includes('work')) {
-      targetRoute = '/experience';
-    } else if (
-      normalized.includes('skill') ||
-      normalized.includes('tech') ||
-      normalized.includes('stack')
-    ) {
-      targetRoute = '/tech-stack';
-    } else if (
-      normalized.includes('contact') ||
-      normalized.includes('email') ||
-      normalized.includes('hire')
-    ) {
-      targetRoute = '/contact';
-    } else if (normalized.includes('gear')) {
-      targetRoute = '/gear';
-    } else if (normalized.includes('artifact')) {
-      targetRoute = '/artifacts';
-    }
+    if (!trimmed) return;
 
     setQuery('');
-    navigate(targetRoute, { state: { recentLabel: trimmed } });
+    navigate(toPath(getSearchRoute(trimmed, isVideo)), { state: { recentLabel: trimmed } });
   };
 
   return (
     <form
       onSubmit={handleSubmit}
       autoComplete="off"
-      className={`w-full rounded-[18px] [@media(max-height:480px)]:flex [@media(max-height:480px)]:items-center border bg-white shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-shadow focus-within:border-[#C8C6BF] focus-within:shadow-[0_6px_24px_rgba(0,0,0,0.07)] ${
+      className={`w-full rounded-[18px] border bg-white shadow-[0_4px_20px_rgba(0,0,0,0.05)] transition-shadow focus-within:border-[#C8C6BF] focus-within:shadow-[0_6px_24px_rgba(0,0,0,0.07)] [@media(max-height:480px)]:flex [@media(max-height:480px)]:items-center ${
         isWarmBeige ? 'border-[#DFDBD0]' : 'border-[#E2E2DD]'
       }`}
     >
@@ -111,7 +79,7 @@ export function PortfolioPromptBar({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}
-          className="w-full bg-transparent font-[family-name:var(--font-geist)] text-[16px] leading-relaxed lg:text-[15.5px] font-normal text-[#141413] caret-[#141413] outline-none placeholder:text-[#6B6A65]"
+          className="w-full bg-transparent font-[family-name:var(--font-geist)] text-[16px] leading-relaxed font-normal text-[#141413] caret-[#141413] outline-none placeholder:text-[#6B6A65] lg:text-[15.5px]"
         />
       </div>
 
@@ -137,10 +105,10 @@ export function PortfolioPromptBar({
                 Ask about Dwight
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="my-1 bg-[#EFEFED]" />
-              {EXPLORE_PROMPTS.map(({ label, to, icon: Icon }) => (
+              {prompts.map(({ label, to, icon: Icon }) => (
                 <DropdownMenuItem
                   key={to}
-                  onSelect={() => navigate(to)}
+                  onSelect={() => navigate(toPath(to))}
                   className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[#1F1E1D] focus:bg-[#F2F2EF] focus:text-[#141413]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -151,33 +119,16 @@ export function PortfolioPromptBar({
                     />
                     <span className="truncate">{label}</span>
                   </span>
-                  <ChevronRight className="h-3.5 w-3.5 shrink-0 text-[#8C8B86]" aria-hidden="true" />
+                  <ChevronRight
+                    className="h-3.5 w-3.5 shrink-0 text-[#8C8B86]"
+                    aria-hidden="true"
+                  />
                 </DropdownMenuItem>
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <div
-            role="group"
-            aria-label="Portfolio focus mode"
-            className="inline-flex max-w-full items-center overflow-x-auto [@media(max-height:480px)]:hidden rounded-[8px] border border-[#E5E5E0] bg-[#F4F4F2] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-          >
-            {FOCUS_MODES.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                aria-pressed={mode === item.id}
-                onClick={() => setMode(item.id)}
-                className={`shrink-0 whitespace-nowrap rounded-[6px] px-2.5 py-1 lg:py-0.5 text-[12px] font-medium transition-colors ${
-                  mode === item.id
-                    ? 'bg-[#D97757] text-white shadow-xs'
-                    : 'text-[#3D3C38] hover:text-[#141413]'
-                }`}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
+          <FocusModeTabs className="[@media(max-height:480px)]:hidden" />
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

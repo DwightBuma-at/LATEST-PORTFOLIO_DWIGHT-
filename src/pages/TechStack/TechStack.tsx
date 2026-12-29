@@ -8,7 +8,6 @@ import { skillGroups } from '@/data/skills';
 import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
 
 const FOLLOW_UP_LINKS = [
-  { label: 'What interactive artifacts has Dwight made?', to: '/artifacts' },
   { label: 'What gear does Dwight use?', to: '/gear' },
   { label: 'How can I hire Dwight?', to: '/contact' },
 ] as const;

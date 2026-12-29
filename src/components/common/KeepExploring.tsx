@@ -1,6 +1,7 @@
 import { CornerDownRight } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Link } from 'react-router';
+import { isVideoPage, useFocusMode } from '@/lib/focusMode';
 
 export interface KeepExploringLink {
   readonly label: string;
@@ -13,6 +14,9 @@ interface KeepExploringProps {
 }
 
 export function KeepExploring({ links, delay = 0.2 }: KeepExploringProps) {
+  const { isVideo, toPath } = useFocusMode();
+  const visibleLinks = isVideo ? links.filter((link) => isVideoPage(link.to)) : links;
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 6 }}
@@ -24,10 +28,10 @@ export function KeepExploring({ links, delay = 0.2 }: KeepExploringProps) {
         Keep exploring
       </p>
       <div className="flex flex-col items-start gap-1.5">
-        {links.map((link) => (
+        {visibleLinks.map((link) => (
           <Link
             key={link.to}
-            to={link.to}
+            to={toPath(link.to)}
             className="group inline-flex items-center gap-2.5 py-1 font-[family-name:var(--font-geist)] text-[14.5px] font-normal text-[#3D3C38] transition-colors hover:text-[#141413]"
           >
             <CornerDownRight

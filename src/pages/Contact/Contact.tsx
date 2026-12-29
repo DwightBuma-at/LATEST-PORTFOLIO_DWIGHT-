@@ -119,7 +119,6 @@ const SOCIAL_PROFILES = [
 const FOLLOW_UP_LINKS = [
   { label: 'Who is Dwight?', to: '/about' },
   { label: 'What has Dwight built?', to: '/projects' },
-  { label: 'What interactive artifacts has Dwight made?', to: '/artifacts' },
 ] as const;
 
 function ContactHeader() {

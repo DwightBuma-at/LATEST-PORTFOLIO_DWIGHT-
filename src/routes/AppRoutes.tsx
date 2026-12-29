@@ -1,7 +1,6 @@
-import { Route, Routes } from 'react-router';
+import { Navigate, Route, Routes } from 'react-router';
 import MainLayout from '@/layouts/MainLayout';
 import About from '@/pages/About/About';
-import Artifacts from '@/pages/Artifacts/Artifacts';
 import Contact from '@/pages/Contact/Contact';
 import Dashboard from '@/pages/Dashboard/Dashboard';
 import Experience from '@/pages/Experience/Experience';
@@ -17,12 +16,20 @@ export default function AppRoutes() {
         <Route path="/" element={<Dashboard />} />
         <Route path="/about" element={<About />} />
         <Route path="/projects" element={<Projects />} />
-        <Route path="/artifacts" element={<Artifacts />} />
         <Route path="/experience" element={<Experience />} />
         <Route path="/tech-stack" element={<TechStack />} />
         <Route path="/gear" element={<Gear />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/search" element={<Search />} />
+
+        {/* Video Editing: a link to /video opens the portfolio for video work */}
+        <Route path="/video" element={<Dashboard />} />
+        <Route path="/video/about" element={<About />} />
+        <Route path="/video/projects" element={<Projects />} />
+        <Route path="/video/gear" element={<Gear />} />
+        <Route path="/video/contact" element={<Contact />} />
+        <Route path="/video/search" element={<Search />} />
+        <Route path="/video/*" element={<Navigate to="/video" replace />} />
       </Route>
     </Routes>
   );

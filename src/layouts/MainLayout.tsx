@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { Outlet, useLocation } from 'react-router';
 import { PortfolioPromptBar } from '@/components/common/PortfolioPromptBar';
-import { WarmModeToggle } from '@/components/common/WarmModeToggle';
+import { ZeroGuide } from '@/components/common/ZeroGuide';
 import Sidebar from '@/layouts/Sidebar';
+import { useFocusMode } from '@/lib/focusMode';
+import { useClickSounds } from '@/lib/useClickSounds';
 
 export interface MainLayoutOutletContext {
   isWarmBeige: boolean;
@@ -13,7 +15,6 @@ const WARM_STORAGE_KEY = 'portfolio-warm-surface';
 const MODULE_TITLES: Record<string, string> = {
   '/about': 'Who is Dwight?',
   '/projects': 'What has Dwight built?',
-  '/artifacts': "Explore Dwight's artifacts",
   '/experience': 'Where has Dwight worked?',
   '/tech-stack': 'What technologies does Dwight use?',
   '/gear': 'What gear does Dwight use?',
@@ -30,14 +31,18 @@ function getInitialWarmState(): boolean {
 }
 
 export default function MainLayout() {
-  const { pathname, search } = useLocation();
+  useClickSounds();
+  const { search } = useLocation();
+  const { isVideo, page } = useFocusMode();
   const [isWarmBeige, setIsWarmBeige] = useState<boolean>(getInitialWarmState);
-  const showBottomPromptBar = pathname !== '/';
+  const showBottomPromptBar = page !== '/';
 
   const headerTitle =
-    pathname === '/search'
+    page === '/search'
       ? new URLSearchParams(search).get('q')?.trim() || 'Search'
-      : MODULE_TITLES[pathname];
+      : isVideo && page === '/projects'
+        ? 'What videos has Dwight made?'
+        : MODULE_TITLES[page];
 
   const toggleWarmBeige = () => {
     setIsWarmBeige((prev) => {
@@ -58,7 +63,10 @@ export default function MainLayout() {
       }`}
     >
       <Sidebar />
-      <main id="main-content" className="relative flex h-dvh min-w-0 flex-1 flex-col overflow-hidden">
+      <main
+        id="main-content"
+        className="relative flex h-dvh min-w-0 flex-1 flex-col overflow-hidden"
+      >
         {headerTitle ? (
           <div
             aria-hidden="true"
@@ -75,11 +83,9 @@ export default function MainLayout() {
           </div>
         ) : null}
 
-        <div className="fixed top-2.5 right-3.5 z-40 sm:right-4">
-          <WarmModeToggle isWarmBeige={isWarmBeige} onToggle={toggleWarmBeige} />
-        </div>
+        <ZeroGuide isWarmBeige={isWarmBeige} onToggleWarm={toggleWarmBeige} />
 
-        <div className="flex-1 overflow-y-auto [scrollbar-gutter:stable]">
+        <div className="flex-1 [scrollbar-gutter:stable] overflow-y-auto">
           <Outlet context={{ isWarmBeige } satisfies MainLayoutOutletContext} />
         </div>
 

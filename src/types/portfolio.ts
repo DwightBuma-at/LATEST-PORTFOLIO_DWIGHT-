@@ -19,6 +19,8 @@ export interface PortfolioProfile {
   email: string;
   aboutSummary: string;
   aboutParagraphs: string[];
+  /** Shown on the About page while Video Editing is on. */
+  video: { role: string; specialty: string; aboutParagraphs: string[] };
   availability: string;
   socialLinks: SocialLink[];
 }
@@ -47,6 +49,8 @@ export type ProjectIcon = 'shield' | 'bus';
 export interface Project {
   id: string;
   title: string;
+  /** Other names people may type in the search field. */
+  keywords?: string[];
   summary: string;
   tags: string[];
   featured: boolean;
@@ -70,10 +74,11 @@ export interface Experience {
   id: string;
   role: string;
   organization: string;
+  /** Short note such as Full-time or Contract, Remote. */
+  type?: string;
   period: string;
-  location: string;
-  summary: string;
   highlights: string[];
+  tech: string[];
 }
 
 export type SkillCategory = 'Frontend' | 'Backend' | 'Tooling' | 'Design';

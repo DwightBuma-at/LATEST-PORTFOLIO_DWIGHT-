@@ -7,15 +7,15 @@ import {
   Code2,
   Folder,
   Laptop,
-  LayoutGrid,
   Layers,
   Mail,
   MessageSquare,
   Plus,
   User,
 } from 'lucide-react';
-import { motion } from 'motion/react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useNavigate, useOutletContext } from 'react-router';
+import { FocusModeTabs } from '@/components/common/FocusModeTabs';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -25,6 +25,8 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
+import { isVideoPage, useFocusMode } from '@/lib/focusMode';
+import { getSearchRoute } from '@/lib/searchRoute';
 
 const QUICK_NAV = [
   { label: 'About Me', to: '/about', icon: User },
@@ -37,7 +39,6 @@ const QUICK_NAV = [
 const EXPLORE_PROMPTS = [
   { label: 'Who is Dwight?', to: '/about', icon: MessageSquare },
   { label: 'What has Dwight built?', to: '/projects', icon: Folder },
-  { label: "Explore Dwight's artifacts", to: '/artifacts', icon: LayoutGrid },
   { label: 'Where has Dwight worked?', to: '/experience', icon: Briefcase },
   { label: 'What technologies does Dwight use?', to: '/tech-stack', icon: Layers },
   { label: 'What gear does Dwight use?', to: '/gear', icon: Laptop },
@@ -53,27 +54,25 @@ const PLACEHOLDER_PROMPTS = [
   'How can I contact Dwight?',
 ] as const;
 
-const FOCUS_MODES = [
-  { id: 'web-development', label: 'Web Development' },
-  { id: 'video-editing', label: 'Video Editing' },
-  { id: 'graphic-designs', label: 'Graphic Designs' },
+const VIDEO_PLACEHOLDER_PROMPTS = [
+  'Who is Dwight?',
+  'What videos has Dwight made?',
+  'What gear does Dwight use?',
+  'How can I contact Dwight?',
 ] as const;
 
-type FocusMode = (typeof FOCUS_MODES)[number]['id'];
-
-function useTypewriterPlaceholder(paused: boolean): string {
+function useTypewriter(prompts: readonly string[]): string {
   const [promptIndex, setPromptIndex] = useState(0);
   const [charCount, setCharCount] = useState(0);
   const [isDeleting, setIsDeleting] = useState(false);
 
   const reducedMotion =
-    typeof window !== 'undefined' &&
-    window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   useEffect(() => {
-    if (paused || reducedMotion) return;
+    if (reducedMotion) return;
 
-    const currentPrompt = PLACEHOLDER_PROMPTS[promptIndex];
+    const currentPrompt = prompts[promptIndex];
     let delay = isDeleting ? 50 : 95;
 
     if (!isDeleting && charCount === currentPrompt.length) {
@@ -91,18 +90,22 @@ function useTypewriterPlaceholder(paused: boolean): string {
         setCharCount((c) => c - 1);
       } else {
         setIsDeleting(false);
-        setPromptIndex((i) => (i + 1) % PLACEHOLDER_PROMPTS.length);
+        setPromptIndex((i) => (i + 1) % prompts.length);
       }
     }, delay);
 
     return () => window.clearTimeout(timer);
-  }, [charCount, isDeleting, paused, promptIndex, reducedMotion]);
+  }, [charCount, isDeleting, promptIndex, prompts, reducedMotion]);
 
   if (reducedMotion) {
-    return PLACEHOLDER_PROMPTS[0];
+    return prompts[0];
   }
 
-  return PLACEHOLDER_PROMPTS[promptIndex].slice(0, charCount);
+  return prompts[promptIndex].slice(0, charCount);
+}
+
+function TypedPrompt({ prompts }: { prompts: readonly string[] }) {
+  return <span>{useTypewriter(prompts)}</span>;
 }
 
 function StarburstMark() {
@@ -136,46 +139,21 @@ export default function Dashboard() {
   const navigate = useNavigate();
   const { isWarmBeige } = useOutletContext<MainLayoutOutletContext>();
   const [query, setQuery] = useState('');
-  const [mode, setMode] = useState<FocusMode>('web-development');
   const [isInputActive, setIsInputActive] = useState(false);
-  const animatedPlaceholder = useTypewriterPlaceholder(query.length > 0 || isInputActive);
+  const { isVideo, role, toPath } = useFocusMode();
+  const quickNav = isVideo ? QUICK_NAV.filter((item) => isVideoPage(item.to)) : QUICK_NAV;
+  const prompts = isVideo
+    ? EXPLORE_PROMPTS.filter((item) => isVideoPage(item.to)).map((item) =>
+        item.to === '/projects' ? { ...item, label: 'What videos has Dwight made?' } : item,
+      )
+    : EXPLORE_PROMPTS;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = query.trim();
-    const normalized = trimmed.toLowerCase();
-    if (!normalized) return;
+    if (!trimmed) return;
 
-    let targetRoute = `/search?q=${encodeURIComponent(trimmed)}`;
-    if (normalized.includes('about') || normalized.includes('bio') || normalized.includes('who')) {
-      targetRoute = '/about';
-    } else if (
-      normalized.includes('project') ||
-      normalized.includes('built') ||
-      normalized.includes('portfolio')
-    ) {
-      targetRoute = '/projects';
-    } else if (normalized.includes('exp') || normalized.includes('work')) {
-      targetRoute = '/experience';
-    } else if (
-      normalized.includes('skill') ||
-      normalized.includes('tech') ||
-      normalized.includes('stack')
-    ) {
-      targetRoute = '/tech-stack';
-    } else if (
-      normalized.includes('contact') ||
-      normalized.includes('email') ||
-      normalized.includes('hire')
-    ) {
-      targetRoute = '/contact';
-    } else if (normalized.includes('gear')) {
-      targetRoute = '/gear';
-    } else if (normalized.includes('artifact')) {
-      targetRoute = '/artifacts';
-    }
-
-    navigate(targetRoute, { state: { recentLabel: trimmed } });
+    navigate(toPath(getSearchRoute(trimmed, isVideo)), { state: { recentLabel: trimmed } });
   };
 
   return (
@@ -184,15 +162,20 @@ export default function Dashboard() {
       <div className="flex justify-center pt-12">
         <div
           className={`inline-flex items-center gap-1.5 rounded-[8px] border px-3 py-1 text-[12px] font-medium text-[#2E2D2A] transition-colors ${
-            isWarmBeige
-              ? 'border-[#DFDBD0] bg-[#ECE8DF]'
-              : 'border-[#E5E5E0] bg-[#F4F4F2]'
+            isWarmBeige ? 'border-[#DFDBD0] bg-[#ECE8DF]' : 'border-[#E5E5E0] bg-[#F4F4F2]'
           }`}
         >
-          <span>Full Stack Developer</span>
+          <motion.span
+            key={role}
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            {role}
+          </motion.span>
           <span aria-hidden="true">&middot;</span>
           <Link
-            to="/contact"
+            to={toPath('/contact')}
             className="py-1 text-[#1D4ED8] underline underline-offset-2 transition-colors hover:text-[#1E40AF]"
           >
             Available
@@ -244,7 +227,10 @@ export default function Dashboard() {
                   aria-hidden="true"
                   className="pointer-events-none absolute top-4 right-4 left-4 flex items-center font-[family-name:var(--font-geist)] text-[16px] leading-relaxed font-normal text-[#141413]"
                 >
-                  <span>{animatedPlaceholder}</span>
+                  <TypedPrompt
+                    key={isVideo ? 'video' : 'web'}
+                    prompts={isVideo ? VIDEO_PLACEHOLDER_PROMPTS : PLACEHOLDER_PROMPTS}
+                  />
                   <span className="ml-0.5 inline-block h-[18px] w-[1.5px] animate-pulse bg-[#141413]" />
                 </span>
               ) : null}
@@ -272,10 +258,10 @@ export default function Dashboard() {
                       Ask about Dwight
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator className="my-1 bg-[#EFEFED]" />
-                    {EXPLORE_PROMPTS.map(({ label, to, icon: Icon }) => (
+                    {prompts.map(({ label, to, icon: Icon }) => (
                       <DropdownMenuItem
                         key={to}
-                        onSelect={() => navigate(to)}
+                        onSelect={() => navigate(toPath(to))}
                         className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[#1F1E1D] focus:bg-[#F2F2EF] focus:text-[#141413]"
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
@@ -295,27 +281,7 @@ export default function Dashboard() {
                   </DropdownMenuContent>
                 </DropdownMenu>
 
-                <div
-                  role="group"
-                  aria-label="Portfolio focus mode"
-                  className="inline-flex max-w-full items-center overflow-x-auto rounded-[8px] border border-[#E5E5E0] bg-[#F4F4F2] p-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-                >
-                  {FOCUS_MODES.map((item) => (
-                    <button
-                      key={item.id}
-                      type="button"
-                      aria-pressed={mode === item.id}
-                      onClick={() => setMode(item.id)}
-                      className={`shrink-0 whitespace-nowrap rounded-[6px] px-2.5 py-1 lg:py-0.5 text-[12px] font-medium transition-colors ${
-                        mode === item.id
-                          ? 'bg-[#D97757] text-white shadow-xs'
-                          : 'text-[#3D3C38] hover:text-[#141413]'
-                      }`}
-                    >
-                      {item.label}
-                    </button>
-                  ))}
-                </div>
+                <FocusModeTabs />
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
@@ -340,24 +306,34 @@ export default function Dashboard() {
             aria-label="Quick section navigation"
             className="mt-4 flex flex-wrap items-center justify-center gap-1.5"
           >
-            {QUICK_NAV.map(({ label, to, icon: Icon }) => (
-              <Link
-                key={to}
-                to={to}
-                className={`inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border px-2.5 text-[12.5px] font-medium text-[#1F1E1D] transition-colors ${
-                  isWarmBeige
-                    ? 'border-[#DFDBD0] bg-[#ECE8DF] hover:border-[#CFCAC0] hover:bg-[#E4DFD4]'
-                    : 'border-[#E2E2DD] bg-[#F6F6F4] hover:border-[#D0D0CA] hover:bg-[#ECECE8]'
-                }`}
-              >
-                <Icon
-                  className="h-3.5 w-3.5 text-[#2E2D2A]"
-                  strokeWidth={1.85}
-                  aria-hidden="true"
-                />
-                <span>{label}</span>
-              </Link>
-            ))}
+            <AnimatePresence mode="popLayout" initial={false}>
+              {quickNav.map(({ label, to, icon: Icon }) => (
+                <motion.div
+                  key={to}
+                  layout
+                  initial={{ opacity: 0, scale: 0.85 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.85 }}
+                  transition={{ type: 'spring', stiffness: 380, damping: 34 }}
+                >
+                  <Link
+                    to={toPath(to)}
+                    className={`inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border px-2.5 text-[12.5px] font-medium text-[#1F1E1D] transition-colors ${
+                      isWarmBeige
+                        ? 'border-[#DFDBD0] bg-[#ECE8DF] hover:border-[#CFCAC0] hover:bg-[#E4DFD4]'
+                        : 'border-[#E2E2DD] bg-[#F6F6F4] hover:border-[#D0D0CA] hover:bg-[#ECECE8]'
+                    }`}
+                  >
+                    <Icon
+                      className="h-3.5 w-3.5 text-[#2E2D2A]"
+                      strokeWidth={1.85}
+                      aria-hidden="true"
+                    />
+                    <span>{label}</span>
+                  </Link>
+                </motion.div>
+              ))}
+            </AnimatePresence>
           </nav>
         </motion.div>
       </div>

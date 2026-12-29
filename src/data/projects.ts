@@ -7,6 +7,7 @@ export const projects: Project[] = [
   {
     id: 'complaint-management-system',
     title: 'Complaint Management System',
+    keywords: ['cms', 'complaint', 'complaints', 'complaint system'],
     summary:
       'A full-stack complaint system for districts in Davao City. Residents submit and follow complaints, district staff manage them and export report logs, and a Super Admin portal oversees districts and users.',
     tags: ['React', 'TypeScript', 'Tailwind CSS', 'Node.js', 'Express', 'Firestore'],
@@ -196,6 +197,7 @@ export const projects: Project[] = [
   {
     id: 'dc-bus',
     title: 'DC Bus Live',
+    keywords: ['dc bus', 'dcbus', 'bus', 'bus tracking', 'bus tracker'],
     summary:
       'A bus tracking web app for the free Davao City Interim Bus Service. Commuters see the routes, stops, and estimated arrival times on one map, so they know whether to wait or go.',
     tags: ['React', 'TypeScript', 'Tailwind CSS', 'Three.js', 'Express', 'WebSockets', 'SQLite'],
@@ -204,8 +206,8 @@ export const projects: Project[] = [
     themeColor: '#1257E0',
     repoUrl: 'https://github.com/DwightBuma-at/DC-BUS',
     liveUrl: 'https://dc-bus.vercel.app/',
-    category: 'Web System',
-    focus: ['Web System', 'Maps & Tracking', 'Public Transport'],
+    category: 'Web App',
+    focus: ['Web App', 'Maps & Tracking', 'Public Transport'],
     year: '2026',
     sections: [
       {
@@ -376,26 +378,26 @@ export const projects: Project[] = [
   },
   {
     id: 'project-placeholder-3',
-    title: '[Featured Project 3]',
-    summary: 'Placeholder project description. Replace with actual project scope and outcomes.',
-    tags: ['Full Stack', 'API'],
+    title: '---',
+    summary: '---',
+    tags: [],
     featured: true,
-    year: 'YYYY',
+    year: '---',
   },
   {
     id: 'project-placeholder-4',
-    title: '[Featured Project 4]',
-    summary: 'Placeholder project description. Replace with actual project scope and outcomes.',
-    tags: ['TypeScript', 'Design System'],
+    title: '---',
+    summary: '---',
+    tags: [],
     featured: true,
-    year: 'YYYY',
+    year: '---',
   },
   {
     id: 'project-placeholder-5',
-    title: '[Featured Project 5]',
-    summary: 'Placeholder project description. Replace with actual project scope and outcomes.',
-    tags: ['React', 'Performance'],
+    title: '---',
+    summary: '---',
+    tags: [],
     featured: true,
-    year: 'YYYY',
+    year: '---',
   },
 ];

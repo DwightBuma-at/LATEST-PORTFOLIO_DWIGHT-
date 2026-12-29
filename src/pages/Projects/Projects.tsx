@@ -1,17 +1,19 @@
-import { useState } from 'react';
-import { ArrowLeft, Mail } from 'lucide-react';
-import { motion } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, ArrowRight, Mail } from 'lucide-react';
+import { AnimatePresence, motion } from 'motion/react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 import { ClaudeResponseShell } from '@/components/common/ClaudeResponseShell';
 import { KeepExploring } from '@/components/common/KeepExploring';
 import { portfolio } from '@/data/portfolio';
 import { projects } from '@/data/projects';
 import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
+import { useFocusMode } from '@/lib/focusMode';
 import { ProjectCard } from '@/pages/Projects/components/ProjectCard';
 import { ProjectFacts } from '@/pages/Projects/components/ProjectFacts';
 import { ProjectGallery } from '@/pages/Projects/components/ProjectGallery';
 import { ProjectOverview } from '@/pages/Projects/components/ProjectOverview';
 import { Reveal } from '@/pages/Projects/components/Reveal';
+import { VideoProjects } from '@/pages/Projects/components/VideoProjects';
 import { EASE_OUT } from '@/pages/Projects/components/motion';
 import type { Project } from '@/types';
 
@@ -22,6 +24,13 @@ const FOLLOW_UP_LINKS = [
 ] as const;
 
 const FOCUS_RING = 'focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:outline-none';
+
+/** The next finished project, going back to the first after the last. Skips empty placeholders. */
+function getNextProject(current: Project): Project | undefined {
+  const finished = projects.filter((item) => item.sections);
+  const next = finished[(finished.indexOf(current) + 1) % finished.length];
+  return next?.id === current.id ? undefined : next;
+}
 
 function ProjectList({ isWarmBeige }: { isWarmBeige: boolean }) {
   const [openId, setOpenId] = useState<string | null>(projects[0]?.id ?? null);
@@ -64,8 +73,16 @@ function ProjectList({ isWarmBeige }: { isWarmBeige: boolean }) {
 }
 
 function ProjectDetail({ project, isWarmBeige }: { project: Project; isWarmBeige: boolean }) {
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const nextProject = getNextProject(project);
+
+  // Start at the top when moving from one project to the next.
+  useEffect(() => {
+    rootRef.current?.closest('article')?.scrollIntoView();
+  }, []);
+
   return (
-    <div className="space-y-8 font-[family-name:var(--font-geist)]">
+    <div ref={rootRef} className="space-y-8 font-[family-name:var(--font-geist)]">
       <div className="space-y-4">
         <Link
           to="/projects"
@@ -116,6 +133,32 @@ function ProjectDetail({ project, isWarmBeige }: { project: Project; isWarmBeige
         </Reveal>
       ) : null}
 
+      {nextProject ? (
+        <Reveal>
+          <Link
+            to={`/projects?project=${nextProject.id}`}
+            state={{ skipThinking: true }}
+            className={`group flex items-center justify-between gap-4 rounded-2xl border p-5 transition-colors ${FOCUS_RING} ${
+              isWarmBeige
+                ? 'border-[#DFDBD0] hover:bg-[#FAF8F3]'
+                : 'border-[#E5E5E0] hover:bg-[#F9F9F7]'
+            }`}
+          >
+            <span className="min-w-0">
+              <span className="block text-[13px] text-[#5C5B57]">Next project</span>
+              <span className="mt-0.5 block font-serif text-[20px] break-words text-[#141413]">
+                {nextProject.title}
+              </span>
+            </span>
+            <ArrowRight
+              className="h-5 w-5 shrink-0 text-[#5C5B57] transition-transform group-hover:translate-x-1 group-hover:text-[#141413]"
+              strokeWidth={1.8}
+              aria-hidden="true"
+            />
+          </Link>
+        </Reveal>
+      ) : null}
+
       {project.sections ? (
         <Reveal>
           <div
@@ -142,22 +185,45 @@ function ProjectDetail({ project, isWarmBeige }: { project: Project; isWarmBeige
 
 export default function Projects() {
   const { isWarmBeige } = useOutletContext<MainLayoutOutletContext>();
+  const { isVideo } = useFocusMode();
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const [searchParams] = useSearchParams();
   const projectId = searchParams.get('project');
   // An unknown id falls back to the full list.
   const project = projects.find((item) => item.id === projectId);
 
+  // Start at the top when switching between web and video projects.
+  useEffect(() => {
+    contentRef.current?.closest('article')?.scrollIntoView();
+  }, [isVideo]);
+
+  const listPrompt = isVideo ? 'What videos has Dwight made?' : 'What has Dwight built?';
+
   return (
     <ClaudeResponseShell
-      prompt={project ? `Tell me about ${project.title}` : 'What has Dwight built?'}
+      prompt={project ? `Tell me about ${project.title}` : listPrompt}
       isWarmBeige={isWarmBeige}
       ariaLabelledBy="projects-heading"
     >
-      {project ? (
-        <ProjectDetail key={project.id} project={project} isWarmBeige={isWarmBeige} />
-      ) : (
-        <ProjectList isWarmBeige={isWarmBeige} />
-      )}
+      <div ref={contentRef}>
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.div
+            key={isVideo ? 'video' : 'web'}
+            initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
+            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+            exit={{ opacity: 0, y: -12, filter: 'blur(6px)' }}
+            transition={{ duration: 0.28, ease: EASE_OUT }}
+          >
+            {isVideo ? (
+              <VideoProjects isWarmBeige={isWarmBeige} />
+            ) : project ? (
+              <ProjectDetail key={project.id} project={project} isWarmBeige={isWarmBeige} />
+            ) : (
+              <ProjectList isWarmBeige={isWarmBeige} />
+            )}
+          </motion.div>
+        </AnimatePresence>
+      </div>
     </ClaudeResponseShell>
   );
 }

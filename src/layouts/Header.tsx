@@ -10,7 +10,6 @@ const SITE_NAME = import.meta.env.VITE_SITE_NAME || 'Personal Portfolio';
 const NAV_ITEMS = [
   { label: 'About', to: '/' },
   { label: 'Projects', to: '/projects' },
-  { label: 'Artifacts', to: '/artifacts' },
   { label: 'Experience', to: '/experience' },
   { label: 'Tech Stack', to: '/tech-stack' },
   { label: 'Gear', to: '/gear' },

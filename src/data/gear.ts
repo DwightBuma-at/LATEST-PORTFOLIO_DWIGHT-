@@ -6,7 +6,18 @@ export interface GearItem {
 }
 
 export const hardwareGear: GearItem[] = [
-  { id: 'laptop', category: 'Laptop', name: 'MSI GF63 Thin', icon: 'laptop' },
+  {
+    id: 'laptop',
+    category: 'Laptop',
+    name: 'MSI GF63 Thin · Intel Core i5 · RTX 3050 · 8GB RAM',
+    icon: 'laptop',
+  },
+  {
+    id: 'laptop-asus',
+    category: 'Laptop',
+    name: 'ASUS Vivobook · Intel Core i9 · Iris Xe · 16GB RAM',
+    icon: 'laptop',
+  },
   {
     id: 'monitor',
     category: 'Monitor',
@@ -36,4 +47,11 @@ export const softwareGear: GearItem[] = [
     name: 'Google Flow · CapCut',
     icon: 'video',
   },
+];
+
+/** Shown on the Gear page while Video Editing is on. The hardware list is shared. */
+export const videoSoftwareGear: GearItem[] = [
+  { id: 'video-editing', category: 'Video Editing', name: 'CapCut', icon: 'video' },
+  { id: 'video-generation', category: 'AI Video Generation', name: 'Google Flow', icon: 'video' },
+  { id: 'ai-assistants', category: 'AI Assistants', name: 'ChatGPT · Claude', icon: 'workflow' },
 ];

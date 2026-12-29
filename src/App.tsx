@@ -1,5 +1,6 @@
 import { MotionConfig } from 'motion/react';
 import { BrowserRouter } from 'react-router';
+import { FocusModeProvider } from '@/components/common/FocusModeProvider';
 import { Toaster } from '@/components/ui/sonner';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import AppRoutes from '@/routes/AppRoutes';
@@ -9,7 +10,9 @@ export default function App() {
     <BrowserRouter>
       <MotionConfig reducedMotion="user">
         <TooltipProvider>
-          <AppRoutes />
+          <FocusModeProvider>
+            <AppRoutes />
+          </FocusModeProvider>
           <Toaster />
         </TooltipProvider>
       </MotionConfig>
