@@ -1,7 +1,6 @@
 import { Download } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useOutletContext } from 'react-router';
-import resumePdf from '@/assets/BUMA-AT_RESUME.pdf';
 import { ClaudeResponseShell } from '@/components/common/ClaudeResponseShell';
 import { KeepExploring } from '@/components/common/KeepExploring';
 import { experiences } from '@/data/experience';
@@ -10,7 +9,9 @@ import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
 import { ResumeViewer } from '@/pages/Experience/components/ResumeViewer';
 
 const GITHUB_URL = portfolio.socialLinks.find((link) => link.platform === 'github')?.href;
-const RESUME_FILE_NAME = 'Dwight-Buma-at-Resume.pdf';
+/** Served from public/ so the build never adds a hash to the file name. */
+const RESUME_FILE_NAME = 'BUMA-AT_RESUME.pdf';
+const RESUME_URL = `/${RESUME_FILE_NAME}`;
 
 const FOLLOW_UP_LINKS = [
   { label: 'What has Dwight built?', to: '/projects' },
@@ -46,9 +47,9 @@ export default function Experience() {
           </div>
 
           <div className="flex flex-wrap gap-2.5">
-            <ResumeViewer pdfUrl={resumePdf} fileName={RESUME_FILE_NAME} />
+            <ResumeViewer pdfUrl={RESUME_URL} fileName={RESUME_FILE_NAME} />
             <a
-              href={resumePdf}
+              href={RESUME_URL}
               download={RESUME_FILE_NAME}
               className={`inline-flex h-10 items-center gap-2 rounded-xl border px-4 text-[14px] font-medium text-[#141413] transition-colors ${FOCUS_RING} ${
                 isWarmBeige

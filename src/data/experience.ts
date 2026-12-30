@@ -1,6 +1,6 @@
 import type { Experience } from '@/types';
 
-/** Taken from the resume in src/assets/. Update both together. */
+/** Taken from the resume in public/. Update both together. */
 export const experiences: Experience[] = [
   {
     id: 'sibs-software-developer',
