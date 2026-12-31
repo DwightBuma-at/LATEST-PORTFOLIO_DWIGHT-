@@ -10,7 +10,6 @@ import { VIDEO_TOUR, WEB_TOUR, ZERO_GREETING, ZERO_NAME } from '@/data/zero';
 import { useFocusMode } from '@/lib/focusMode';
 import { useZeroMoves } from '@/lib/useZeroMoves';
 
-const WELCOME_STORAGE_KEY = 'portfolio-zero-welcome';
 /** Zero says one line soon after the site opens, then the next line every minute. */
 const FIRST_LINE_MS = 1500;
 const LINE_EVERY_MS = 60_000;
@@ -19,14 +18,6 @@ const LINE_VISIBLE_MS = 6000;
 const FOCUS_RING = 'focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:outline-none';
 const PRIMARY = `inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#D97757] px-3.5 text-[13.5px] font-medium text-[#141413] transition-colors hover:bg-[#E28765] ${FOCUS_RING}`;
 const SECONDARY = `inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#E2E2DD] bg-white px-3 text-[13.5px] font-medium text-[#141413] transition-colors hover:bg-[#F4F4F2] ${FOCUS_RING}`;
-
-function hasSeenWelcome() {
-  try {
-    return window.localStorage.getItem(WELCOME_STORAGE_KEY) === 'yes';
-  } catch {
-    return true;
-  }
-}
 
 interface ZeroGuideProps {
   isWarmBeige: boolean;
@@ -42,10 +33,8 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
   // The line he is saying in his bubble, or null when he is quiet.
   const [line, setLine] = useState<number | null>(null);
   const nextLineRef = useRef(0);
-  // Only the home page opens with the introduction. Direct links go straight to what was shared.
-  const [isWelcomeSeen, setIsWelcomeSeen] = useState(hasSeenWelcome);
-  const [isWelcomeReplayed, setIsWelcomeReplayed] = useState(false);
-  const showWelcome = isWelcomeReplayed || (page === '/' && !isWelcomeSeen && !isOpen);
+  // The introduction opens only from the "Meet Zero" button, never by itself.
+  const [showWelcome, setShowWelcome] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [tour, setTour] = useState<{ isVideo: boolean; index: number } | null>(null);
 
@@ -61,8 +50,6 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
   const step = tour && tour.isVideo === isVideo ? tour.index : null;
 
   useEffect(() => {
-    // He says hello in the introduction, so he goes on with the second line a minute later.
-    if (showWelcome) nextLineRef.current = 1;
     if (!canTalk) return;
 
     let timer = 0;
@@ -79,7 +66,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
       window.clearTimeout(timer);
       setLine(null);
     };
-  }, [canTalk, showWelcome]);
+  }, [canTalk]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -105,24 +92,13 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
   const visit = (to: string) =>
     navigate(toPath(to), { state: { skipThinking: true, fromRecents: true } });
 
-  const closeWelcome = () => {
-    setIsWelcomeSeen(true);
-    setIsWelcomeReplayed(false);
-    try {
-      window.localStorage.setItem(WELCOME_STORAGE_KEY, 'yes');
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
   const openLink = (to: string) => {
     if (to.startsWith('mailto:')) window.location.href = to;
     else navigate(to, { state: { skipThinking: true, fromRecents: true } });
   };
 
   const goToStop = (index: number) => {
-    // Someone who takes the tour has already met Zero.
-    closeWelcome();
+    setShowWelcome(false);
     setIsOpen(true);
     setTour({ isVideo, index });
     visit(stops[index].page);
@@ -259,7 +235,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
                     type="button"
                     onClick={() => {
                       close();
-                      setIsWelcomeReplayed(true);
+                      setShowWelcome(true);
                     }}
                     className={SECONDARY}
                   >
@@ -292,7 +268,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
       <ZeroWelcome
         isOpen={showWelcome}
         isVideo={isVideo}
-        onClose={closeWelcome}
+        onClose={() => setShowWelcome(false)}
         onStartTour={() => goToStop(0)}
       />
     </div>

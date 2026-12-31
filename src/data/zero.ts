@@ -50,7 +50,7 @@ export interface WelcomeSlide {
   pages?: { name: string; text: string }[];
 }
 
-/** The introduction that opens on a first visit to the home page. */
+/** The introduction that opens from the "Meet Zero" button. */
 export const WEB_WELCOME: WelcomeSlide[] = [
   {
     title: "Hi, I'm Zero!",

@@ -29,7 +29,7 @@ interface ZeroWelcomeProps {
   onStartTour: () => void;
 }
 
-/** Zero's introduction. It opens on a first visit, and again from his panel. */
+/** Zero's introduction. It opens from the button in his panel. */
 export function ZeroWelcome({ isOpen, isVideo, onClose, onStartTour }: ZeroWelcomeProps) {
   const [index, setIndex] = useState(0);
   const slides = isVideo ? VIDEO_WELCOME : WEB_WELCOME;
