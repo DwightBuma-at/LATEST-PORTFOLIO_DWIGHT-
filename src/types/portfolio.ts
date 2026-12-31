@@ -19,8 +19,6 @@ export interface PortfolioProfile {
   email: string;
   aboutSummary: string;
   aboutParagraphs: string[];
-  /** Shown on the About page while Video Editing is on. */
-  video: { role: string; specialty: string; aboutParagraphs: string[] };
   availability: string;
   socialLinks: SocialLink[];
 }

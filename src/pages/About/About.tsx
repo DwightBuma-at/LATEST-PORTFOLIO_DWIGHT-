@@ -1,7 +1,7 @@
 import { Fragment, useState } from 'react';
 import { ChevronLeft, ChevronRight, Maximize2 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
-import { Link, useOutletContext } from 'react-router';
+import { useOutletContext } from 'react-router';
 import portraitPhoto from '@/assets/my pic.webp';
 import canalPhoto from '@/assets/mypic2.png';
 import barongPhoto from '@/assets/mypic3.png';
@@ -17,7 +17,6 @@ import {
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { portfolio } from '@/data/portfolio';
 import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
-import { useFocusMode, VIDEO_BASE } from '@/lib/focusMode';
 
 const ADDU_LABEL = 'Ateneo de Davao University';
 const ADDU_URL =
@@ -47,13 +46,12 @@ const PHOTOS = [
 const ARROW_BUTTON =
   'inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#5C5B57] transition-colors hover:bg-[#F2F2EF] hover:text-[#141413] focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:outline-none';
 
-const VIDEO_LINK_LABEL = 'view projects';
 const BIO_LINK_CLASS =
   'rounded-sm font-medium text-[#1D4ED8] underline underline-offset-2 transition-colors hover:text-[#1E40AF] focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:outline-none';
 
-/** Turns the university name and "view projects" into links. */
+/** Turns the university name into a link. */
 function BioText({ text }: { text: string }) {
-  return text.split(new RegExp(`(${ADDU_LABEL}|${VIDEO_LINK_LABEL})`)).map((part, index) => {
+  return text.split(new RegExp(`(${ADDU_LABEL})`)).map((part, index) => {
     if (part === ADDU_LABEL) {
       return (
         <Tooltip key={index}>
@@ -66,26 +64,12 @@ function BioText({ text }: { text: string }) {
         </Tooltip>
       );
     }
-    if (part === VIDEO_LINK_LABEL) {
-      return (
-        <Link
-          key={index}
-          to={`${VIDEO_BASE}/projects`}
-          aria-label="View video editing projects"
-          className={BIO_LINK_CLASS}
-        >
-          {part}
-        </Link>
-      );
-    }
     return <Fragment key={index}>{part}</Fragment>;
   });
 }
 
 export default function About() {
   const { isWarmBeige } = useOutletContext<MainLayoutOutletContext>();
-  const { isVideo } = useFocusMode();
-  const bio = isVideo ? portfolio.video : portfolio;
   const [activeIndex, setActiveIndex] = useState(0);
 
   const stepPhoto = (step: number) =>
@@ -109,9 +93,9 @@ export default function About() {
             {portfolio.fullName}
           </h1>
           <p className="flex flex-wrap items-center gap-1.5 font-[family-name:var(--font-geist)] text-[14px] font-medium text-[#5C5B57]">
-            <span>{bio.role}</span>
+            <span>{portfolio.role}</span>
             <span aria-hidden="true">&middot;</span>
-            <span>{bio.specialty}</span>
+            <span>{portfolio.specialty}</span>
           </p>
         </div>
 
@@ -127,18 +111,14 @@ export default function About() {
             <div
               aria-hidden="true"
               className={`absolute inset-0 translate-x-2.5 translate-y-1.5 rotate-[3deg] rounded-2xl border transition-colors ${
-                isWarmBeige
-                  ? 'border-[#DFDBD0] bg-[#E8E3D8]'
-                  : 'border-[#E6E6E2] bg-[#EFEFED]'
+                isWarmBeige ? 'border-[#DFDBD0] bg-[#E8E3D8]' : 'border-[#E6E6E2] bg-[#EFEFED]'
               }`}
             />
             {/* Middle subtle stacked card */}
             <div
               aria-hidden="true"
               className={`absolute inset-0 -translate-x-1.5 translate-y-1 -rotate-[2.5deg] rounded-2xl border transition-colors ${
-                isWarmBeige
-                  ? 'border-[#D8D3C7] bg-[#EFEBE2]'
-                  : 'border-[#E2E2DD] bg-[#F5F5F3]'
+                isWarmBeige ? 'border-[#D8D3C7] bg-[#EFEBE2]' : 'border-[#E2E2DD] bg-[#F5F5F3]'
               }`}
             />
 
@@ -230,7 +210,7 @@ export default function About() {
 
         {/* Staggered Bio paragraphs */}
         <div className="space-y-4 font-[family-name:var(--font-geist)] text-[15.5px] leading-[1.78] text-[#2E2D2A]">
-          {bio.aboutParagraphs.map((paragraph, index) => (
+          {portfolio.aboutParagraphs.map((paragraph, index) => (
             <motion.p
               key={paragraph}
               initial={{ opacity: 0, y: 5 }}

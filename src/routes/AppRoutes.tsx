@@ -22,14 +22,8 @@ export default function AppRoutes() {
         <Route path="/contact" element={<Contact />} />
         <Route path="/search" element={<Search />} />
 
-        {/* Video Editing: a link to /video opens the portfolio for video work */}
-        <Route path="/video" element={<Dashboard />} />
-        <Route path="/video/about" element={<About />} />
-        <Route path="/video/projects" element={<Projects />} />
-        <Route path="/video/gear" element={<Gear />} />
-        <Route path="/video/contact" element={<Contact />} />
-        <Route path="/video/search" element={<Search />} />
-        <Route path="/video/*" element={<Navigate to="/video" replace />} />
+        {/* The video pages were removed, so old links to them open the home page */}
+        <Route path="/video/*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
   );

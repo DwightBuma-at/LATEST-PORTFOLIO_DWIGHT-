@@ -1,19 +1,17 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, Mail } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Link, useOutletContext, useSearchParams } from 'react-router';
 import { ClaudeResponseShell } from '@/components/common/ClaudeResponseShell';
 import { KeepExploring } from '@/components/common/KeepExploring';
 import { portfolio } from '@/data/portfolio';
 import { projects } from '@/data/projects';
 import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
-import { useFocusMode } from '@/lib/focusMode';
 import { ProjectCard } from '@/pages/Projects/components/ProjectCard';
 import { ProjectFacts } from '@/pages/Projects/components/ProjectFacts';
 import { ProjectGallery } from '@/pages/Projects/components/ProjectGallery';
 import { ProjectOverview } from '@/pages/Projects/components/ProjectOverview';
 import { Reveal } from '@/pages/Projects/components/Reveal';
-import { VideoProjects } from '@/pages/Projects/components/VideoProjects';
 import { EASE_OUT } from '@/pages/Projects/components/motion';
 import type { Project } from '@/types';
 
@@ -185,45 +183,22 @@ function ProjectDetail({ project, isWarmBeige }: { project: Project; isWarmBeige
 
 export default function Projects() {
   const { isWarmBeige } = useOutletContext<MainLayoutOutletContext>();
-  const { isVideo } = useFocusMode();
-  const contentRef = useRef<HTMLDivElement | null>(null);
   const [searchParams] = useSearchParams();
   const projectId = searchParams.get('project');
   // An unknown id falls back to the full list.
   const project = projects.find((item) => item.id === projectId);
 
-  // Start at the top when switching between web and video projects.
-  useEffect(() => {
-    contentRef.current?.closest('article')?.scrollIntoView();
-  }, [isVideo]);
-
-  const listPrompt = isVideo ? 'What videos has Dwight made?' : 'What has Dwight built?';
-
   return (
     <ClaudeResponseShell
-      prompt={project ? `Tell me about ${project.title}` : listPrompt}
+      prompt={project ? `Tell me about ${project.title}` : 'What has Dwight built?'}
       isWarmBeige={isWarmBeige}
       ariaLabelledBy="projects-heading"
     >
-      <div ref={contentRef}>
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={isVideo ? 'video' : 'web'}
-            initial={{ opacity: 0, y: 18, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            exit={{ opacity: 0, y: -12, filter: 'blur(6px)' }}
-            transition={{ duration: 0.28, ease: EASE_OUT }}
-          >
-            {isVideo ? (
-              <VideoProjects isWarmBeige={isWarmBeige} />
-            ) : project ? (
-              <ProjectDetail key={project.id} project={project} isWarmBeige={isWarmBeige} />
-            ) : (
-              <ProjectList isWarmBeige={isWarmBeige} />
-            )}
-          </motion.div>
-        </AnimatePresence>
-      </div>
+      {project ? (
+        <ProjectDetail key={project.id} project={project} isWarmBeige={isWarmBeige} />
+      ) : (
+        <ProjectList isWarmBeige={isWarmBeige} />
+      )}
     </ClaudeResponseShell>
   );
 }

@@ -14,10 +14,10 @@ import { AnimatePresence, motion } from 'motion/react';
 import { Link, useLocation } from 'react-router';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { portfolio } from '@/data/portfolio';
 import { projects } from '@/data/projects';
-import { isVideoPage, useFocusMode } from '@/lib/focusMode';
 
-/** Menu items fold away and unfold when switching between web development and video editing. */
+/** Pinned projects and recents fold away when the sidebar is collapsed. */
 const FOLD = {
   initial: { height: 0, opacity: 0, x: -14 },
   animate: { height: 'auto', opacity: 1, x: 0 },
@@ -88,9 +88,7 @@ function SidebarBody({
   onToggle?: () => void;
   onNavigate?: () => void;
 }) {
-  const { search } = useLocation();
-  const { isVideo, role, page: pathname, toPath } = useFocusMode();
-  const navItems = isVideo ? NAV_ITEMS.filter((item) => isVideoPage(item.to)) : NAV_ITEMS;
+  const { pathname, search } = useLocation();
   const activeProjectId = new URLSearchParams(search).get('project');
 
   return (
@@ -115,7 +113,7 @@ function SidebarBody({
 
         {!collapsed ? (
           <Link
-            to={toPath('/')}
+            to="/"
             onClick={onNavigate}
             className="inline-flex items-center gap-2 overflow-hidden rounded-md px-1 py-1 text-[15px] leading-none font-semibold tracking-tight whitespace-nowrap text-[#141413]"
           >
@@ -131,7 +129,7 @@ function SidebarBody({
           const isNewActive = pathname === '/';
           const newLink = (
             <Link
-              to={toPath('/')}
+              to="/"
               onClick={onNavigate}
               aria-label="New"
               aria-current={isNewActive ? 'page' : undefined}
@@ -166,51 +164,49 @@ function SidebarBody({
       {/* Scrollable navigation + pinned + recents */}
       <div className="flex-1 overflow-x-hidden overflow-y-auto px-2.5 pb-4">
         <nav aria-label="Primary sidebar navigation">
-          <AnimatePresence initial={false}>
-            {navItems.map(({ label, to, icon: Icon }) => {
-              const isActive = pathname === to;
-              const linkEl = (
-                <Link
-                  to={toPath(to)}
-                  state={{ skipThinking: true }}
-                  onClick={onNavigate}
-                  aria-label={label}
-                  aria-current={isActive ? 'page' : undefined}
-                  className={`flex h-[34px] items-center overflow-hidden rounded-lg ${
-                    collapsed ? 'w-9 justify-center' : 'w-full gap-[10px] px-2.5'
-                  } ${
-                    isActive
-                      ? 'bg-[#D97757] font-medium text-white'
-                      : 'font-normal text-[#2E2D2A] hover:bg-[#E8E8E2] hover:text-[#141413]'
-                  }`}
-                >
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#4A4945]'}`}
-                    strokeWidth={1.8}
-                    aria-hidden="true"
-                  />
-                  {!collapsed ? <span className="truncate text-[14.5px]">{label}</span> : null}
-                </Link>
-              );
+          {NAV_ITEMS.map(({ label, to, icon: Icon }) => {
+            const isActive = pathname === to;
+            const linkEl = (
+              <Link
+                to={to}
+                state={{ skipThinking: true }}
+                onClick={onNavigate}
+                aria-label={label}
+                aria-current={isActive ? 'page' : undefined}
+                className={`flex h-[34px] items-center overflow-hidden rounded-lg ${
+                  collapsed ? 'w-9 justify-center' : 'w-full gap-[10px] px-2.5'
+                } ${
+                  isActive
+                    ? 'bg-[#D97757] font-medium text-white'
+                    : 'font-normal text-[#2E2D2A] hover:bg-[#E8E8E2] hover:text-[#141413]'
+                }`}
+              >
+                <Icon
+                  className={`h-4 w-4 shrink-0 ${isActive ? 'text-white' : 'text-[#4A4945]'}`}
+                  strokeWidth={1.8}
+                  aria-hidden="true"
+                />
+                {!collapsed ? <span className="truncate text-[14.5px]">{label}</span> : null}
+              </Link>
+            );
 
-              return (
-                <motion.div key={to} {...FOLD} className="overflow-hidden pb-[1px]">
-                  {collapsed ? (
-                    <Tooltip>
-                      <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
-                      <TooltipContent side="right">{label}</TooltipContent>
-                    </Tooltip>
-                  ) : (
-                    linkEl
-                  )}
-                </motion.div>
-              );
-            })}
-          </AnimatePresence>
+            return (
+              <div key={to} className="pb-[1px]">
+                {collapsed ? (
+                  <Tooltip>
+                    <TooltipTrigger asChild>{linkEl}</TooltipTrigger>
+                    <TooltipContent side="right">{label}</TooltipContent>
+                  </Tooltip>
+                ) : (
+                  linkEl
+                )}
+              </div>
+            );
+          })}
         </nav>
 
         <AnimatePresence initial={false}>
-          {!collapsed && !isVideo ? (
+          {!collapsed ? (
             <motion.div key="projects-and-recents" {...FOLD} className="overflow-hidden">
               {/* Pinned projects */}
               <div className="mt-5">
@@ -288,7 +284,7 @@ function SidebarBody({
         <Tooltip open={collapsed ? undefined : false}>
           <TooltipTrigger asChild>
             <Link
-              to={toPath('/about')}
+              to="/about"
               state={{ skipThinking: true }}
               onClick={onNavigate}
               aria-label="Dwight"
@@ -308,13 +304,13 @@ function SidebarBody({
                     &middot;
                   </span>
                   <span className="truncate text-[12px] text-[#5C5B57] transition-colors group-hover:text-white/90">
-                    {role}
+                    {portfolio.role}
                   </span>
                 </div>
               ) : null}
             </Link>
           </TooltipTrigger>
-          <TooltipContent side="right">Dwight &middot; {role}</TooltipContent>
+          <TooltipContent side="right">Dwight &middot; {portfolio.role}</TooltipContent>
         </Tooltip>
       </div>
     </div>
@@ -323,7 +319,6 @@ function SidebarBody({
 
 export default function Sidebar() {
   const { key: locationKey, pathname, search, state } = useLocation();
-  const { isVideo } = useFocusMode();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [tracked, setTracked] = useState({ key: locationKey, pathname });
@@ -337,7 +332,7 @@ export default function Sidebar() {
     const fromRecents = Boolean(navState?.fromRecents);
     const label = navState?.recentLabel?.trim() || ROUTE_LABELS[pathname];
 
-    if (pathname !== '/' && label && !fromRecents && !isVideo) {
+    if (pathname !== '/' && label && !fromRecents) {
       const target = `${pathname}${search}`;
       if (cameFromNew) {
         setRecents((prev) =>

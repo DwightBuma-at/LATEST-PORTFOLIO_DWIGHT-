@@ -15,7 +15,6 @@ export interface ChatMessage {
 }
 
 interface ZeroChatProps {
-  isVideo: boolean;
   isCaseStudy: boolean;
   /** Kept by ZeroGuide, so the chat is still there after closing the panel. */
   messages: ChatMessage[];
@@ -23,13 +22,7 @@ interface ZeroChatProps {
   onOpenLink: (to: string) => void;
 }
 
-export function ZeroChat({
-  isVideo,
-  isCaseStudy,
-  messages,
-  onMessagesChange,
-  onOpenLink,
-}: ZeroChatProps) {
+export function ZeroChat({ isCaseStudy, messages, onMessagesChange, onOpenLink }: ZeroChatProps) {
   const [question, setQuestion] = useState('');
   const [isThinking, setIsThinking] = useState(false);
   // Only a new answer is typed out. Older ones show at once when the panel opens again.
@@ -53,7 +46,7 @@ export function ZeroChat({
     timerRef.current = window.setTimeout(() => {
       onMessagesChange((list) => [
         ...list,
-        { id: id + 1, from: 'zero', ...getZeroAnswer(trimmed, isVideo) },
+        { id: id + 1, from: 'zero', ...getZeroAnswer(trimmed) },
       ]);
       setTypingId(id + 1);
       setIsThinking(false);
@@ -65,12 +58,7 @@ export function ZeroChat({
     ask(question);
   };
 
-  const greeting = isCaseStudy
-    ? ZERO_CASE_STUDY
-    : isVideo
-      ? ZERO_GREETING.video.join('\n')
-      : ZERO_GREETING.web.join('\n');
-  const suggestions = isVideo ? CHAT_SUGGESTIONS.video : CHAT_SUGGESTIONS.web;
+  const greeting = isCaseStudy ? ZERO_CASE_STUDY : ZERO_GREETING.join('\n');
 
   return (
     <div>
@@ -127,7 +115,7 @@ export function ZeroChat({
 
       {messages.length === 0 && !isThinking ? (
         <div className="mt-3 flex flex-wrap gap-1.5">
-          {suggestions.map((suggestion) => (
+          {CHAT_SUGGESTIONS.map((suggestion) => (
             <button
               key={suggestion}
               type="button"

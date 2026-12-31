@@ -2,7 +2,7 @@ export interface GearItem {
   id: string;
   category: string;
   name: string;
-  icon: 'laptop' | 'monitor' | 'phone' | 'audio' | 'code' | 'workflow' | 'video';
+  icon: 'laptop' | 'monitor' | 'phone' | 'audio' | 'code' | 'workflow';
 }
 
 export const hardwareGear: GearItem[] = [
@@ -41,17 +41,4 @@ export const softwareGear: GearItem[] = [
     name: 'n8n · Hermes',
     icon: 'workflow',
   },
-  {
-    id: 'ai-video',
-    category: 'AI Video Editing',
-    name: 'Google Flow · CapCut',
-    icon: 'video',
-  },
-];
-
-/** Shown on the Gear page while Video Editing is on. The hardware list is shared. */
-export const videoSoftwareGear: GearItem[] = [
-  { id: 'video-editing', category: 'Video Editing', name: 'CapCut', icon: 'video' },
-  { id: 'video-generation', category: 'AI Video Generation', name: 'Google Flow', icon: 'video' },
-  { id: 'ai-assistants', category: 'AI Assistants', name: 'ChatGPT · Claude', icon: 'workflow' },
 ];

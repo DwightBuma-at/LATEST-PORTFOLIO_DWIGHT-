@@ -3,7 +3,6 @@ import { Outlet, useLocation } from 'react-router';
 import { PortfolioPromptBar } from '@/components/common/PortfolioPromptBar';
 import { ZeroGuide } from '@/components/common/ZeroGuide';
 import Sidebar from '@/layouts/Sidebar';
-import { useFocusMode } from '@/lib/focusMode';
 import { useClickSounds } from '@/lib/useClickSounds';
 
 export interface MainLayoutOutletContext {
@@ -32,17 +31,14 @@ function getInitialWarmState(): boolean {
 
 export default function MainLayout() {
   useClickSounds();
-  const { search } = useLocation();
-  const { isVideo, page } = useFocusMode();
+  const { pathname, search } = useLocation();
   const [isWarmBeige, setIsWarmBeige] = useState<boolean>(getInitialWarmState);
-  const showBottomPromptBar = page !== '/';
+  const showBottomPromptBar = pathname !== '/';
 
   const headerTitle =
-    page === '/search'
+    pathname === '/search'
       ? new URLSearchParams(search).get('q')?.trim() || 'Search'
-      : isVideo && page === '/projects'
-        ? 'What videos has Dwight made?'
-        : MODULE_TITLES[page];
+      : MODULE_TITLES[pathname];
 
   const toggleWarmBeige = () => {
     setIsWarmBeige((prev) => {

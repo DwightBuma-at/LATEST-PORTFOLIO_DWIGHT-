@@ -13,9 +13,8 @@ import {
   Plus,
   User,
 } from 'lucide-react';
-import { AnimatePresence, motion } from 'motion/react';
+import { motion } from 'motion/react';
 import { Link, useNavigate, useOutletContext } from 'react-router';
-import { FocusModeTabs } from '@/components/common/FocusModeTabs';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -24,8 +23,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import { portfolio } from '@/data/portfolio';
 import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
-import { isVideoPage, useFocusMode } from '@/lib/focusMode';
 import { getSearchRoute } from '@/lib/searchRoute';
 
 const QUICK_NAV = [
@@ -50,13 +49,6 @@ const PLACEHOLDER_PROMPTS = [
   'What has Dwight built?',
   'What technologies does Dwight use?',
   'Where has Dwight worked?',
-  'What gear does Dwight use?',
-  'How can I contact Dwight?',
-] as const;
-
-const VIDEO_PLACEHOLDER_PROMPTS = [
-  'Who is Dwight?',
-  'What videos has Dwight made?',
   'What gear does Dwight use?',
   'How can I contact Dwight?',
 ] as const;
@@ -140,20 +132,13 @@ export default function Dashboard() {
   const { isWarmBeige } = useOutletContext<MainLayoutOutletContext>();
   const [query, setQuery] = useState('');
   const [isInputActive, setIsInputActive] = useState(false);
-  const { isVideo, role, toPath } = useFocusMode();
-  const quickNav = isVideo ? QUICK_NAV.filter((item) => isVideoPage(item.to)) : QUICK_NAV;
-  const prompts = isVideo
-    ? EXPLORE_PROMPTS.filter((item) => isVideoPage(item.to)).map((item) =>
-        item.to === '/projects' ? { ...item, label: 'What videos has Dwight made?' } : item,
-      )
-    : EXPLORE_PROMPTS;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = query.trim();
     if (!trimmed) return;
 
-    navigate(toPath(getSearchRoute(trimmed, isVideo)), { state: { recentLabel: trimmed } });
+    navigate(getSearchRoute(trimmed), { state: { recentLabel: trimmed } });
   };
 
   return (
@@ -165,17 +150,10 @@ export default function Dashboard() {
             isWarmBeige ? 'border-[#DFDBD0] bg-[#ECE8DF]' : 'border-[#E5E5E0] bg-[#F4F4F2]'
           }`}
         >
-          <motion.span
-            key={role}
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3 }}
-          >
-            {role}
-          </motion.span>
+          <span>{portfolio.role}</span>
           <span aria-hidden="true">&middot;</span>
           <Link
-            to={toPath('/contact')}
+            to="/contact"
             className="py-1 text-[#1D4ED8] underline underline-offset-2 transition-colors hover:text-[#1E40AF]"
           >
             Available
@@ -227,10 +205,7 @@ export default function Dashboard() {
                   aria-hidden="true"
                   className="pointer-events-none absolute top-4 right-4 left-4 flex items-center font-[family-name:var(--font-geist)] text-[16px] leading-relaxed font-normal text-[#141413]"
                 >
-                  <TypedPrompt
-                    key={isVideo ? 'video' : 'web'}
-                    prompts={isVideo ? VIDEO_PLACEHOLDER_PROMPTS : PLACEHOLDER_PROMPTS}
-                  />
+                  <TypedPrompt prompts={PLACEHOLDER_PROMPTS} />
                   <span className="ml-0.5 inline-block h-[18px] w-[1.5px] animate-pulse bg-[#141413]" />
                 </span>
               ) : null}
@@ -258,10 +233,10 @@ export default function Dashboard() {
                       Ask about Dwight
                     </DropdownMenuLabel>
                     <DropdownMenuSeparator className="my-1 bg-[#EFEFED]" />
-                    {prompts.map(({ label, to, icon: Icon }) => (
+                    {EXPLORE_PROMPTS.map(({ label, to, icon: Icon }) => (
                       <DropdownMenuItem
                         key={to}
-                        onSelect={() => navigate(toPath(to))}
+                        onSelect={() => navigate(to)}
                         className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[#1F1E1D] focus:bg-[#F2F2EF] focus:text-[#141413]"
                       >
                         <span className="flex min-w-0 items-center gap-2.5">
@@ -280,8 +255,6 @@ export default function Dashboard() {
                     ))}
                   </DropdownMenuContent>
                 </DropdownMenu>
-
-                <FocusModeTabs />
               </div>
 
               <div className="flex shrink-0 items-center gap-2">
@@ -306,34 +279,24 @@ export default function Dashboard() {
             aria-label="Quick section navigation"
             className="mt-4 flex flex-wrap items-center justify-center gap-1.5"
           >
-            <AnimatePresence mode="popLayout" initial={false}>
-              {quickNav.map(({ label, to, icon: Icon }) => (
-                <motion.div
-                  key={to}
-                  layout
-                  initial={{ opacity: 0, scale: 0.85 }}
-                  animate={{ opacity: 1, scale: 1 }}
-                  exit={{ opacity: 0, scale: 0.85 }}
-                  transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                >
-                  <Link
-                    to={toPath(to)}
-                    className={`inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border px-2.5 text-[12.5px] font-medium text-[#1F1E1D] transition-colors ${
-                      isWarmBeige
-                        ? 'border-[#DFDBD0] bg-[#ECE8DF] hover:border-[#CFCAC0] hover:bg-[#E4DFD4]'
-                        : 'border-[#E2E2DD] bg-[#F6F6F4] hover:border-[#D0D0CA] hover:bg-[#ECECE8]'
-                    }`}
-                  >
-                    <Icon
-                      className="h-3.5 w-3.5 text-[#2E2D2A]"
-                      strokeWidth={1.85}
-                      aria-hidden="true"
-                    />
-                    <span>{label}</span>
-                  </Link>
-                </motion.div>
-              ))}
-            </AnimatePresence>
+            {QUICK_NAV.map(({ label, to, icon: Icon }) => (
+              <Link
+                key={to}
+                to={to}
+                className={`inline-flex h-[30px] items-center gap-1.5 rounded-[8px] border px-2.5 text-[12.5px] font-medium text-[#1F1E1D] transition-colors ${
+                  isWarmBeige
+                    ? 'border-[#DFDBD0] bg-[#ECE8DF] hover:border-[#CFCAC0] hover:bg-[#E4DFD4]'
+                    : 'border-[#E2E2DD] bg-[#F6F6F4] hover:border-[#D0D0CA] hover:bg-[#ECECE8]'
+                }`}
+              >
+                <Icon
+                  className="h-3.5 w-3.5 text-[#2E2D2A]"
+                  strokeWidth={1.85}
+                  aria-hidden="true"
+                />
+                <span>{label}</span>
+              </Link>
+            ))}
           </nav>
         </motion.div>
       </div>

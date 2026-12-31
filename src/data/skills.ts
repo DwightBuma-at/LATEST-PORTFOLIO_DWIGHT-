@@ -68,11 +68,6 @@ export const skillGroups: SkillGroup[] = [
     items: ['n8n', 'Hermes'],
   },
   {
-    key: 'videoEditing',
-    title: 'AI Video Editing',
-    items: ['Google Flow', 'CapCut'],
-  },
-  {
     key: 'tools',
     title: 'Tools & Development',
     items: ['Git', 'GitHub', 'Figma', 'VS Code IDE'],

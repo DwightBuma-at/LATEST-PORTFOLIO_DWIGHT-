@@ -3,7 +3,7 @@ import { ArrowLeft, ArrowRight } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import { ZeroIcon } from '@/components/common/ZeroIcon';
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog';
-import { VIDEO_WELCOME, WEB_WELCOME } from '@/data/zero';
+import { WELCOME } from '@/data/zero';
 
 const EASE_OUT = [0.22, 1, 0.36, 1] as const;
 const FOCUS_RING =
@@ -24,17 +24,15 @@ const POSES = [
 
 interface ZeroWelcomeProps {
   isOpen: boolean;
-  isVideo: boolean;
   onClose: () => void;
   onStartTour: () => void;
 }
 
 /** Zero's introduction. It opens from the button in his panel. */
-export function ZeroWelcome({ isOpen, isVideo, onClose, onStartTour }: ZeroWelcomeProps) {
+export function ZeroWelcome({ isOpen, onClose, onStartTour }: ZeroWelcomeProps) {
   const [index, setIndex] = useState(0);
-  const slides = isVideo ? VIDEO_WELCOME : WEB_WELCOME;
-  const slide = slides[Math.min(index, slides.length - 1)];
-  const isLast = index >= slides.length - 1;
+  const slide = WELCOME[Math.min(index, WELCOME.length - 1)];
+  const isLast = index >= WELCOME.length - 1;
 
   return (
     <Dialog
@@ -125,9 +123,9 @@ export function ZeroWelcome({ isOpen, isVideo, onClose, onStartTour }: ZeroWelco
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-x-3 gap-y-3 px-6 pt-5 pb-6 sm:px-8 sm:pb-7">
           <div className="flex items-center gap-1.5">
             <span className="sr-only">
-              Step {index + 1} of {slides.length}
+              Step {index + 1} of {WELCOME.length}
             </span>
-            {slides.map((item, order) => (
+            {WELCOME.map((item, order) => (
               <span
                 key={item.title}
                 aria-hidden="true"

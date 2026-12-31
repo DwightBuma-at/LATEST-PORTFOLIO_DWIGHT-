@@ -20,8 +20,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { FocusModeTabs } from '@/components/common/FocusModeTabs';
-import { isVideoPage, useFocusMode } from '@/lib/focusMode';
 import { getSearchRoute } from '@/lib/searchRoute';
 
 const EXPLORE_PROMPTS = [
@@ -44,12 +42,6 @@ export function PortfolioPromptBar({
 }: PortfolioPromptBarProps) {
   const navigate = useNavigate();
   const [query, setQuery] = useState('');
-  const { isVideo, toPath } = useFocusMode();
-  const prompts = isVideo
-    ? EXPLORE_PROMPTS.filter((item) => isVideoPage(item.to)).map((item) =>
-        item.to === '/projects' ? { ...item, label: 'What videos has Dwight made?' } : item,
-      )
-    : EXPLORE_PROMPTS;
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -57,7 +49,7 @@ export function PortfolioPromptBar({
     if (!trimmed) return;
 
     setQuery('');
-    navigate(toPath(getSearchRoute(trimmed, isVideo)), { state: { recentLabel: trimmed } });
+    navigate(getSearchRoute(trimmed), { state: { recentLabel: trimmed } });
   };
 
   return (
@@ -105,10 +97,10 @@ export function PortfolioPromptBar({
                 Ask about Dwight
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="my-1 bg-[#EFEFED]" />
-              {prompts.map(({ label, to, icon: Icon }) => (
+              {EXPLORE_PROMPTS.map(({ label, to, icon: Icon }) => (
                 <DropdownMenuItem
                   key={to}
-                  onSelect={() => navigate(toPath(to))}
+                  onSelect={() => navigate(to)}
                   className="flex cursor-pointer items-center justify-between gap-2 rounded-xl px-2.5 py-2 text-[13.5px] font-medium text-[#1F1E1D] focus:bg-[#F2F2EF] focus:text-[#141413]"
                 >
                   <span className="flex min-w-0 items-center gap-2.5">
@@ -127,8 +119,6 @@ export function PortfolioPromptBar({
               ))}
             </DropdownMenuContent>
           </DropdownMenu>
-
-          <FocusModeTabs className="[@media(max-height:480px)]:hidden" />
         </div>
 
         <div className="flex shrink-0 items-center gap-2">

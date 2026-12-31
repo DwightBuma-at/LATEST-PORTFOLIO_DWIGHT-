@@ -1,11 +1,10 @@
-import { Code2, Film, Headphones, Laptop, Monitor, Smartphone, Workflow } from 'lucide-react';
+import { Code2, Headphones, Laptop, Monitor, Smartphone, Workflow } from 'lucide-react';
 import { motion } from 'motion/react';
 import { useOutletContext } from 'react-router';
 import { ClaudeResponseShell } from '@/components/common/ClaudeResponseShell';
 import { KeepExploring } from '@/components/common/KeepExploring';
-import { hardwareGear, softwareGear, videoSoftwareGear, type GearItem } from '@/data/gear';
+import { hardwareGear, softwareGear, type GearItem } from '@/data/gear';
 import type { MainLayoutOutletContext } from '@/layouts/MainLayout';
-import { useFocusMode } from '@/lib/focusMode';
 
 const FOLLOW_UP_LINKS = [
   { label: 'What technologies does Dwight use?', to: '/tech-stack' },
@@ -14,7 +13,11 @@ const FOLLOW_UP_LINKS = [
 ] as const;
 
 function GearIcon({ icon }: { icon: GearItem['icon'] }) {
-  const props = { className: 'h-4 w-4 shrink-0 text-[#5C5B57]', strokeWidth: 1.8, 'aria-hidden': true as const };
+  const props = {
+    className: 'h-4 w-4 shrink-0 text-[#5C5B57]',
+    strokeWidth: 1.8,
+    'aria-hidden': true as const,
+  };
 
   switch (icon) {
     case 'laptop':
@@ -29,8 +32,6 @@ function GearIcon({ icon }: { icon: GearItem['icon'] }) {
       return <Code2 {...props} />;
     case 'workflow':
       return <Workflow {...props} />;
-    case 'video':
-      return <Film {...props} />;
   }
 }
 
@@ -86,7 +87,6 @@ function GearSection({
 
 export default function Gear() {
   const { isWarmBeige } = useOutletContext<MainLayoutOutletContext>();
-  const { isVideo } = useFocusMode();
 
   return (
     <ClaudeResponseShell
@@ -104,17 +104,14 @@ export default function Gear() {
             Gear
           </h1>
           <p className="font-[family-name:var(--font-geist)] text-[15.5px] leading-[1.7] text-[#2E2D2A]">
-            {isVideo
-              ? 'The hardware and software Dwight creates and edits videos with.'
-              : 'The everyday hardware and software Dwight builds, automates, edits, and ships with.'}
+            The everyday hardware and software Dwight builds, automates, and ships with.
           </p>
         </div>
 
         <GearSection title="Hardware" items={hardwareGear} isWarmBeige={isWarmBeige} delay={0.08} />
         <GearSection
-          key={isVideo ? 'video' : 'web'}
-          title={isVideo ? 'Video software' : 'Software he builds with'}
-          items={isVideo ? videoSoftwareGear : softwareGear}
+          title="Software he builds with"
+          items={softwareGear}
           isWarmBeige={isWarmBeige}
           delay={0.14}
         />

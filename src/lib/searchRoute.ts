@@ -1,5 +1,4 @@
 import { projects } from '@/data/projects';
-import { videoFolders } from '@/data/videos';
 
 const PAGE_KEYWORDS = [
   { route: '/about', words: ['about', 'bio', 'who'] },
@@ -29,21 +28,8 @@ export function findProjects(query: string) {
 }
 
 /** Picks the page that answers a question typed in the search field. */
-export function getSearchRoute(query: string, isVideo = false): string {
+export function getSearchRoute(query: string): string {
   const matches = findProjects(query);
-  // While Video Editing is on, naming a folder opens it.
-  if (isVideo && matches.length === 0) {
-    const words = toWords(query);
-    const folder = videoFolders.find((item) =>
-      item.keywords.some((name) => words.includes(toWords(name))),
-    );
-    if (folder) return `/projects?folder=${folder.id}`;
-  }
-  // While Video Editing is on, general project questions open the videos. Asking for a web project by
-  // name still opens its case study.
-  if (isVideo && matches.length === 0 && /video|edit|highlight|featured/i.test(query)) {
-    return '/projects';
-  }
   if (matches.length === 1) return `/projects?project=${matches[0].id}`;
   if (matches.length > 1) return '/projects';
 

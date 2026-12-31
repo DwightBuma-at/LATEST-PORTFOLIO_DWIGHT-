@@ -1,9 +1,8 @@
 import { experiences } from '@/data/experience';
-import { hardwareGear, softwareGear, videoSoftwareGear } from '@/data/gear';
+import { hardwareGear, softwareGear } from '@/data/gear';
 import { portfolio } from '@/data/portfolio';
 import { projects } from '@/data/projects';
 import { skillGroups } from '@/data/skills';
-import { videos } from '@/data/videos';
 import { findProjects, toWords } from '@/lib/searchRoute';
 
 /**
@@ -61,7 +60,7 @@ function answerTool(words: string): ZeroAnswer | null {
 
 interface Topic {
   words: string[];
-  answer: (isVideo: boolean) => ZeroAnswer;
+  answer: () => ZeroAnswer;
 }
 
 const TOPICS: Topic[] = [
@@ -149,23 +148,17 @@ const TOPICS: Topic[] = [
     answer: () => ({ text: 'Dwight is based in the Philippines, in the GMT+8 time zone.' }),
   },
   {
-    words: ['gear', 'laptop', 'computer', 'setup', 'monitor', 'edit with', 'software'],
-    answer: (isVideo) => ({
-      text: isVideo
-        ? `For video, he uses ${joinList(videoSoftwareGear.slice(0, 2).map((item) => item.name))}.`
-        : `He works on ${joinList(hardwareGear.filter((item) => item.icon === 'laptop').map((item) => item.name.split(' · ')[0]))}, with tools like ${softwareGear[0].name.split(' · ').slice(0, 3).join(', ')}.`,
-      link: { label: 'See his gear', to: isVideo ? '/video/gear' : '/gear' },
+    words: ['gear', 'laptop', 'computer', 'setup', 'monitor', 'software'],
+    answer: () => ({
+      text: `He works on ${joinList(hardwareGear.filter((item) => item.icon === 'laptop').map((item) => item.name.split(' · ')[0]))}, with tools like ${softwareGear[0].name.split(' · ').slice(0, 3).join(', ')}.`,
+      link: { label: 'See his gear', to: '/gear' },
     }),
   },
   {
     words: ['video', 'videos', 'edit', 'editing', 'ugc', 'reel', 'reels', 'motion graphics', 'ads'],
     answer: () => ({
-      text: `Dwight creates and edits videos with AI, including social media ads and UGC content.`.concat(
-        videos.length > 0
-          ? ` You can watch ${videos.length === 1 ? 'one of them' : `${videos.length} of them`} on his video page.`
-          : ' His video samples are on the way.',
-      ),
-      link: { label: 'See his videos', to: '/video/projects' },
+      text: "This portfolio is about Dwight's web development work. For video work, it's best to email him.",
+      link: EMAIL_LINK,
     }),
   },
   {
@@ -207,16 +200,10 @@ const TOPICS: Topic[] = [
   },
   {
     words: ['project', 'projects', 'built', 'build', 'made', 'portfolio', 'systems', 'apps'],
-    answer: (isVideo) =>
-      isVideo
-        ? {
-            text: 'His videos are sorted into folders, such as Motion Graphics and Reels and Shorts.',
-            link: { label: 'See his videos', to: '/video/projects' },
-          }
-        : {
-            text: `His featured projects are ${joinList(finishedProjects.map((project) => project.title))}. Ask me about either one.`,
-            link: { label: 'See his projects', to: '/projects' },
-          },
+    answer: () => ({
+      text: `His featured projects are ${joinList(finishedProjects.map((project) => project.title))}. Ask me about either one.`,
+      link: { label: 'See his projects', to: '/projects' },
+    }),
   },
   {
     words: ['hobby', 'hobbies', 'free time', 'fun', 'interests'],
@@ -226,11 +213,9 @@ const TOPICS: Topic[] = [
   },
   {
     words: ['dwight', 'who', 'about', 'him', 'bio'],
-    answer: (isVideo) => ({
-      text: isVideo
-        ? 'Dwight is a video creator and editor from the Philippines who works with AI. He is also a full stack developer.'
-        : portfolio.aboutSummary,
-      link: { label: 'Open About', to: isVideo ? '/video/about' : '/about' },
+    answer: () => ({
+      text: portfolio.aboutSummary,
+      link: { label: 'Open About', to: '/about' },
     }),
   },
   {
@@ -243,7 +228,7 @@ const TOPICS: Topic[] = [
   },
 ];
 
-export function getZeroAnswer(question: string, isVideo: boolean): ZeroAnswer {
+export function getZeroAnswer(question: string): ZeroAnswer {
   const words = toWords(question);
   const [project] = findProjects(question);
   if (project) {
@@ -259,7 +244,7 @@ export function getZeroAnswer(question: string, isVideo: boolean): ZeroAnswer {
   if (tool) return tool;
 
   return (
-    topic?.answer(isVideo) ?? {
+    topic?.answer() ?? {
       text: "I don't have that one in my notes. Dwight can answer it himself, so it's best to email him.",
       link: EMAIL_LINK,
     }

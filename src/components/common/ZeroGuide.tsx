@@ -6,8 +6,7 @@ import { ZeroChat, type ChatMessage } from '@/components/common/ZeroChat';
 import { ZeroIcon } from '@/components/common/ZeroIcon';
 import { ZeroLine } from '@/components/common/ZeroLine';
 import { ZeroWelcome } from '@/components/common/ZeroWelcome';
-import { VIDEO_TOUR, WEB_TOUR, ZERO_GREETING, ZERO_NAME } from '@/data/zero';
-import { useFocusMode } from '@/lib/focusMode';
+import { TOUR, ZERO_GREETING, ZERO_NAME } from '@/data/zero';
 import { useZeroMoves } from '@/lib/useZeroMoves';
 
 /** Zero says one line soon after the site opens, then the next line every minute. */
@@ -26,8 +25,7 @@ interface ZeroGuideProps {
 
 /** Zero's button at the top right, his panel, and the tour. */
 export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
-  const { isVideo, page, toPath } = useFocusMode();
-  const { search } = useLocation();
+  const { pathname, search } = useLocation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   // The line he is saying in his bubble, or null when he is quiet.
@@ -36,25 +34,21 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
   // The introduction opens only from the "Meet Zero" button, never by itself.
   const [showWelcome, setShowWelcome] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [tour, setTour] = useState<{ isVideo: boolean; index: number } | null>(null);
+  // The tour stop he is on, or null when there is no tour.
+  const [step, setStep] = useState<number | null>(null);
 
   const canTalk = !isOpen && !showWelcome;
   const isTalking = canTalk && line !== null;
-  const lines = isVideo ? ZERO_GREETING.video : ZERO_GREETING.web;
 
   // Zero stays home while he is talking.
   const { buttonRef, bodyRef, hold, release } = useZeroMoves(!isOpen && !isTalking && !showWelcome);
-
-  const stops = isVideo ? VIDEO_TOUR : WEB_TOUR;
-  // Switching between web and video ends the tour, because the stops are different.
-  const step = tour && tour.isVideo === isVideo ? tour.index : null;
 
   useEffect(() => {
     if (!canTalk) return;
 
     let timer = 0;
     const speak = () => {
-      setLine(nextLineRef.current % ZERO_GREETING.web.length);
+      setLine(nextLineRef.current % ZERO_GREETING.length);
       nextLineRef.current += 1;
       timer = window.setTimeout(() => {
         setLine(null);
@@ -73,7 +67,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== 'Escape' || event.defaultPrevented) return;
       setIsOpen(false);
-      setTour(null);
+      setStep(null);
     };
     window.addEventListener('keydown', closeOnEscape);
     return () => window.removeEventListener('keydown', closeOnEscape);
@@ -81,7 +75,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
 
   const close = () => {
     setIsOpen(false);
-    setTour(null);
+    setStep(null);
   };
 
   const toggle = () => {
@@ -89,8 +83,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
     else setIsOpen(true);
   };
 
-  const visit = (to: string) =>
-    navigate(toPath(to), { state: { skipThinking: true, fromRecents: true } });
+  const visit = (to: string) => navigate(to, { state: { skipThinking: true, fromRecents: true } });
 
   const openLink = (to: string) => {
     if (to.startsWith('mailto:')) window.location.href = to;
@@ -100,12 +93,12 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
   const goToStop = (index: number) => {
     setShowWelcome(false);
     setIsOpen(true);
-    setTour({ isVideo, index });
-    visit(stops[index].page);
+    setStep(index);
+    visit(TOUR[index].page);
   };
 
-  const isCaseStudy = page === '/projects' && new URLSearchParams(search).has('project');
-  const isLastStop = step === stops.length - 1;
+  const isCaseStudy = pathname === '/projects' && new URLSearchParams(search).has('project');
+  const isLastStop = step === TOUR.length - 1;
 
   return (
     <div className="fixed top-2.5 right-4 z-40 font-[family-name:var(--font-geist)] sm:right-12">
@@ -146,10 +139,10 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
             {/* The last line is a question, so clicking it starts the tour. The others open the chat. */}
             <button
               type="button"
-              onClick={() => (line === lines.length - 1 ? goToStop(0) : toggle())}
+              onClick={() => (line === ZERO_GREETING.length - 1 ? goToStop(0) : toggle())}
               className={`relative rounded-2xl border border-[#E2E2DD] bg-white px-4 py-2 text-[14px] leading-[1.4] text-[#141413] shadow-[0_4px_16px_rgba(0,0,0,0.08)] transition-colors hover:bg-[#FAF8F3] ${FOCUS_RING}`}
             >
-              <ZeroLine key={lines[line]} text={lines[line]} />
+              <ZeroLine key={ZERO_GREETING[line]} text={ZERO_GREETING[line]} />
               {/* The corner that points at Zero */}
               <span
                 aria-hidden="true"
@@ -175,7 +168,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
                 {ZERO_NAME}
                 {step !== null ? (
                   <span className="ml-2 font-normal text-[#5C5B57] tabular-nums">
-                    Stop {step + 1} of {stops.length}
+                    Stop {step + 1} of {TOUR.length}
                   </span>
                 ) : null}
               </p>
@@ -195,7 +188,7 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
                   aria-live="polite"
                   className="mt-1.5 text-[14.5px] leading-[1.55] text-[#141413]"
                 >
-                  <ZeroLine key={stops[step].text} text={stops[step].text} />
+                  <ZeroLine key={TOUR[step].text} text={TOUR[step].text} />
                 </p>
                 <div className="mt-4 flex items-center gap-2">
                   {step > 0 ? (
@@ -220,7 +213,6 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
               <>
                 <div className="mt-2">
                   <ZeroChat
-                    isVideo={isVideo}
                     isCaseStudy={isCaseStudy}
                     messages={messages}
                     onMessagesChange={setMessages}
@@ -267,7 +259,6 @@ export function ZeroGuide({ isWarmBeige, onToggleWarm }: ZeroGuideProps) {
 
       <ZeroWelcome
         isOpen={showWelcome}
-        isVideo={isVideo}
         onClose={() => setShowWelcome(false)}
         onStartTour={() => goToStop(0)}
       />
